@@ -8,6 +8,8 @@ to the **hourly weather at its departure airport** (Open-Meteo) and to the **air
 then used to study how physical design (B+ tree indexes, column order, covering indexes,
 histograms, sort and join buffers) changes the plans MySQL chooses and the time they take.
 
+The final report is [report/DSCI551_Final_Report_Flight_Delays_and_Weather.pdf](report/DSCI551_Final_Report_Flight_Delays_and_Weather.pdf).
+
 ## Repository layout
 
 ```
