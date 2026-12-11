@@ -1,0 +1,3 @@
+statement,seconds
+"ALTER TABLE flight ADD UNIQUE KEY uq_flight_natural (carrier_code, flight_number, flight_d",42.86
+ALTER TABLE aircraft ADD INDEX ix_aircraft_model (model_code),0.04

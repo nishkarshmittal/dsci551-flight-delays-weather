@@ -1,0 +1,93 @@
+experiment,query,design,condition,plan,est_cost,first_s,median_s,rows_returned,rows_read_first,mb_read_warm,random_page_reads_warm,page_requests_warm,sort_merge_passes,tmp_disk_tables
+E1,Q1,no index (PK only),"DEN hub, 1 day","o:const(uq_airport_iata)[filesort,covering] f:ALL(-) d:eq_ref(PRIMARY)",714429.37,2.9812,3.1452,50,7043908,531.4,3062,74022,0,0
+E1,Q1,no index (PK only),"DEN hub, 12 months","o:const(uq_airport_iata)[filesort,covering] f:ALL(-) d:eq_ref(PRIMARY)",713629.46,3.219,3.2414,50,7043907,531.4,3062,74026,1,0
+E1,Q1,no index (PK only),"GFK small, 1 day","o:const(uq_airport_iata)[filesort,covering] f:ALL(-) d:eq_ref(PRIMARY)",713393.24,3.1039,3.117,0,7043858,531.4,3058,73939,0,0
+E1,Q1,no index (PK only),"GFK small, 12 months","o:const(uq_airport_iata)[filesort,covering] f:ALL(-) d:eq_ref(PRIMARY)",713999.28,3.1371,3.1058,50,7043873,531.4,3062,73972,0,0
+E1,Q1,INDEX(origin_id),"DEN hub, 1 day","o:const(uq_airport_iata)[filesort,covering] f:ref(ix_origin) d:eq_ref(PRIMARY)",164202.98,5.7014,7.5961,50,319259,402.5,25185,1174913,0,0
+E1,Q1,INDEX(origin_id),"DEN hub, 12 months","o:const(uq_airport_iata)[filesort,covering] f:ref(ix_origin) d:eq_ref(PRIMARY)",172471.63,9.2594,9.3357,50,319258,402.5,25185,1173985,1,0
+E1,Q1,INDEX(origin_id),"GFK small, 1 day","o:const(uq_airport_iata)[filesort,covering] f:ref(ix_origin) d:eq_ref(PRIMARY)",1182.97,0.2619,0.0207,0,1224,0.0,0,4347,0,0
+E1,Q1,INDEX(origin_id),"GFK small, 12 months","o:const(uq_airport_iata)[filesort,covering] f:ref(ix_origin) d:eq_ref(PRIMARY)",1199.18,0.0057,0.0061,50,1239,0.0,0,3712,0,0
+E1,Q1,INDEX(flight_date),"DEN hub, 1 day","o:const(uq_airport_iata)[filesort,covering] f:ref(ix_date) d:eq_ref(PRIMARY)",33185.26,0.0889,0.0646,50,18773,0.0,0,56452,0,0
+E1,Q1,INDEX(flight_date),"DEN hub, 12 months","o:const(uq_airport_iata)[filesort,covering] f:ALL(-) d:eq_ref(PRIMARY)",714703.15,4.0919,3.4998,50,7043907,520.5,5089,73338,1,0
+E1,Q1,INDEX(flight_date),"GFK small, 1 day","o:const(uq_airport_iata)[filesort,covering] f:ref(ix_date) d:eq_ref(PRIMARY)",32807.05,0.053,0.0488,0,18723,0.0,0,56402,0,0
+E1,Q1,INDEX(flight_date),"GFK small, 12 months","o:const(uq_airport_iata)[filesort,covering] f:ALL(-) d:eq_ref(PRIMARY)",714294.87,3.2586,3.4323,50,7043873,520.5,5089,73284,0,0
+E1,Q1,"INDEX(origin_id, flight_date)","DEN hub, 1 day","o:const(uq_airport_iata)[filesort,covering] f:ref(ix_flight_origin_date) d:eq_ref(PRIMARY)",903.41,0.0195,0.0054,50,891,0.0,0,2639,0,0
+E1,Q1,"INDEX(origin_id, flight_date)","DEN hub, 12 months","o:const(uq_airport_iata)[filesort,covering] f:range(ix_flight_origin_date)[ICP] d:eq_ref(PRIMARY)",619106.68,12.0012,11.4913,50,638466,400.6,25203,772170,1,0
+E1,Q1,"INDEX(origin_id, flight_date)","GFK small, 1 day","o:const(uq_airport_iata)[filesort,covering] f:ref(ix_flight_origin_date) d:eq_ref(PRIMARY)",4.32,0.0013,0.0004,0,5,0.0,0,28,0,0
+E1,Q1,"INDEX(origin_id, flight_date)","GFK small, 12 months","o:const(uq_airport_iata)[filesort,covering] f:range(ix_flight_origin_date)[ICP] d:eq_ref(PRIMARY)",1443.7,0.3297,0.0212,50,1239,0.0,0,4358,0,0
+E1,Q1,"INDEX(flight_date, origin_id)","DEN hub, 1 day","o:const(uq_airport_iata)[filesort,covering] f:ref(ix_date_origin) d:eq_ref(PRIMARY)",907.92,0.0362,0.0073,50,891,0.0,0,2638,0,0
+E1,Q1,"INDEX(flight_date, origin_id)","DEN hub, 12 months","o:const(uq_airport_iata)[filesort,covering] f:ALL(-) d:eq_ref(PRIMARY)",714497.13,4.3273,3.7865,50,7043907,519.6,8363,73284,1,0
+E1,Q1,"INDEX(flight_date, origin_id)","GFK small, 1 day","o:const(uq_airport_iata)[filesort,covering] f:ref(ix_date_origin) d:eq_ref(PRIMARY)",4.29,0.0017,0.0003,0,5,0.0,0,28,0,0
+E1,Q1,"INDEX(flight_date, origin_id)","GFK small, 12 months","o:const(uq_airport_iata)[filesort,covering] f:ALL(-) d:eq_ref(PRIMARY)",714194.11,3.6589,3.6605,50,7043873,519.6,8363,73230,0,0
+E2,Q2,no index (PK only),WN 19.7% of rows,"f:ALL(-)[filesort,temp]",1236560.59,3.8803,3.8768,12,7043857,517.0,7270,73825,0,0
+E2,Q2,no index (PK only),AS 4.3% of rows,"f:ALL(-)[filesort,temp]",1236409.45,3.293,3.3314,12,7043857,517.0,7270,73825,0,0
+E2,Q2,no index (PK only),HA 0.5% of rows,"f:ALL(-)[filesort,temp]",1236409.45,3.1733,3.4997,5,7043857,517.0,7270,73825,0,0
+E2,Q2,INDEX(carrier_code),WN 19.7% of rows,"f:ref(ix_carrier)[filesort,temp]",365901.42,8.4371,9.4741,12,1389951,113.1,7241,4280368,0,0
+E2,Q2,INDEX(carrier_code),AS 4.3% of rows,"f:ref(ix_carrier)[filesort,temp]",155188.3,2.5042,1.0472,12,301435,0.0,0,907776,0,0
+E2,Q2,INDEX(carrier_code),HA 0.5% of rows,"f:ref(ix_carrier)[filesort,temp]",59721.36,0.3993,0.1392,5,33121,0.0,0,99767,0,0
+E2,Q2,INDEX(carrier_code) FORCED,WN 19.7% of rows,"f:ref(ix_carrier)[filesort,temp]",368213.54,10.6036,11.808,12,1389951,112.6,7204,4280366,0,0
+E2,Q2,INDEX(carrier_code) FORCED,AS 4.3% of rows,"f:ref(ix_carrier)[filesort,temp]",156311.65,0.8153,0.7597,12,301435,0.0,0,907775,0,0
+E2,Q2,INDEX(carrier_code) FORCED,HA 0.5% of rows,"f:ref(ix_carrier)[filesort,temp]",60289.72,0.3132,0.1279,5,33121,0.0,0,99764,0,0
+E2,Q2,"covering INDEX(carrier, date, arr_delay, cancelled)",WN 19.7% of rows,"f:ref(ix_carrier_cover)[filesort,temp,covering]",286532.67,1.7021,0.8646,12,1389951,0.0,0,2196,0,0
+E2,Q2,"covering INDEX(carrier, date, arr_delay, cancelled)",AS 4.3% of rows,"f:ref(ix_carrier_cover)[filesort,temp,covering]",59826.72,0.2164,0.1877,12,301435,0.0,0,491,0,0
+E2,Q2,"covering INDEX(carrier, date, arr_delay, cancelled)",HA 0.5% of rows,"f:ref(ix_carrier_cover)[filesort,temp,covering]",6395.76,0.0246,0.021,5,33121,0.0,0,72,0,0
+E3,"Q5b, Q10",no histograms,"Q5b cancelled flights, snow >= 2 cm/h","a:index(uq_airport_iata)[filesort,temp,covering] w:ref(PRIMARY) f:ref(ix_origin_dephour)",7692054.87,1.0762,1.1274,15,3163437,143.6,1302,29889,0,0
+E3,"Q5b, Q10",no histograms,"Q5b completed flights, snow >= 2 cm/h","a:index(uq_airport_iata)[filesort,temp,covering] w:ref(PRIMARY) f:ref(ix_origin_dephour)",7946871.1,1.1376,1.077,15,3163437,133.8,1189,29103,0,0
+E3,"Q5b, Q10",histograms on cancelled + snowfall_cm,"Q5b cancelled flights, snow >= 2 cm/h","a:index(uq_airport_iata)[filesort,temp,covering] w:ref(PRIMARY) f:ref(ix_origin_dephour)",340369.25,1.1329,1.1474,15,3163437,129.9,1818,28852,0,0
+E3,"Q5b, Q10",histograms on cancelled + snowfall_cm,"Q5b completed flights, snow >= 2 cm/h","a:index(uq_airport_iata)[filesort,temp,covering] w:ref(PRIMARY) f:ref(ix_origin_dephour)",340166.29,1.1805,1.1682,15,3163437,104.7,1889,27056,0,0
+E3,"Q5b, Q10","INDEX(cancelled), no histograms","Q5b cancelled flights, snow >= 2 cm/h","f:ref(ix_cancelled)[filesort,temp] a:eq_ref(PRIMARY) w:eq_ref(PRIMARY)",510654.94,4.5899,4.858,15,368063,325.7,17567,833804,0,0
+E3,"Q5b, Q10","INDEX(cancelled), no histograms","Q5b completed flights, snow >= 2 cm/h","f:ref(ix_cancelled)[filesort,temp] a:eq_ref(PRIMARY) w:eq_ref(PRIMARY)",4308517.46,59.1297,63.8452,15,20195435,815.0,14529,35464587,0,0
+E3,"Q5b, Q10",INDEX(cancelled) + histograms,"Q5b cancelled flights, snow >= 2 cm/h","a:index(uq_airport_iata)[filesort,temp,covering] w:ref(PRIMARY) f:ref(ix_origin_dephour)",340001.36,1.3485,1.418,15,3163437,103.6,3741,27497,0,0
+E3,"Q5b, Q10",INDEX(cancelled) + histograms,"Q5b completed flights, snow >= 2 cm/h","a:index(uq_airport_iata)[filesort,temp,covering] w:ref(PRIMARY) f:ref(ix_origin_dephour)",339968.48,1.4079,1.3598,15,3163437,102.7,3703,27427,0,0
+E3,"Q5b, Q10",no histograms,Q10 12 months,"c:ALL(-)[filesort,temp] f:ref(ix_carrier_cover)[covering] dc:eq_ref(PRIMARY)",1641538.94,25.9553,25.2366,14,9365982,131.6,8297,20629045,0,1
+E3,"Q5b, Q10",histogram on flight_date,Q10 12 months,"dc:ALL(-)[filesort,temp] f:eq_ref(PRIMARY) c:eq_ref(PRIMARY)",2360212.59,15.367,15.8424,14,3089793,589.3,2146,2661241,0,0
+E3,"Q5b, Q10",no histograms,Q10 January 2026,"c:ALL(-)[filesort,temp] f:ref(ix_carrier_cover)[covering] dc:eq_ref(PRIMARY)",1163955.94,5.0156,4.8181,13,7151346,116.3,7329,1450300,0,0
+E3,"Q5b, Q10",histogram on flight_date,Q10 January 2026,"c:ALL(-)[filesort,temp] f:ref(ix_carrier_cover)[covering] dc:eq_ref(PRIMARY)",1088967.98,4.862,4.7676,13,7151346,104.8,6646,1449355,0,0
+E4,Q8,no index (PK only),1 week,f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY),1872250.8,4.5407,4.365,20,7043896,547.4,2822,75023,4,0
+E4,Q8,no index (PK only),1 month,f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY),1190649.31,4.5063,4.5702,20,7043894,538.0,3232,74417,12,0
+E4,Q8,no index (PK only),12 months,f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY),1190189.89,6.6898,7.849,20,7043894,534.4,4039,74203,164,0
+E4,Q8,INDEX(flight_date),1 week,"f:range(ix_date)[filesort,ICP] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)",355693.14,0.4835,0.3092,20,245317,0.0,0,138126,4,0
+E4,Q8,INDEX(flight_date),1 month,f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY),1362281.24,4.8022,4.7911,20,7043894,516.4,4391,73058,12,0
+E4,Q8,INDEX(flight_date),12 months,f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY),2856704.65,6.8392,7.6821,20,7043894,513.6,4483,72883,164,0
+E4,Q8,INDEX(dep_delay),1 week,"f:range(ix_dep_delay)[ICP,backward] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)",977340.62,0.5903,0.013,20,1492,0.0,0,12841,0,0
+E4,Q8,INDEX(dep_delay),1 month,"f:range(ix_dep_delay)[ICP,backward] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)",977453.41,0.0113,0.0117,20,227,0.0,0,11064,0,0
+E4,Q8,INDEX(dep_delay),12 months,"f:range(ix_dep_delay)[ICP,backward] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)",977700.04,0.0129,0.0111,20,57,0.0,0,10648,0,0
+E4,Q8,"INDEX(flight_date, dep_delay)",1 week,"f:range(ix_date_delay)[filesort,ICP] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)",587185.57,1.6945,0.4151,20,244465,0.0,0,137669,4,0
+E4,Q8,"INDEX(flight_date, dep_delay)",1 month,f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY),1383228.87,4.9811,4.9241,20,7043894,519.5,6210,73246,12,0
+E4,Q8,"INDEX(flight_date, dep_delay)",12 months,f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY),2856938.49,7.1864,7.7508,20,7043894,516.9,6086,73081,164,0
+E4b,"Q8 (page 10,001)",no index (PK only),sort_buffer_size=32KB,f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY),1189283.09,8.4118,8.5322,20,7429316,515.9,6153,458425,1267,0
+E4b,"Q8 (page 10,001)",no index (PK only),sort_buffer_size=256KB (default),f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY),1189216.17,8.4526,8.257,20,7428869,515.8,6131,457971,164,0
+E4b,"Q8 (page 10,001)",no index (PK only),sort_buffer_size=2MB,f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY),1189199.63,7.8788,8.0541,20,7428561,515.9,6103,457671,20,0
+E4b,"Q8 (page 10,001)",no index (PK only),sort_buffer_size=16MB,f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY),1189189.1,7.6685,7.9345,20,7428461,514.8,5849,457497,1,0
+E4b,"Q8 (page 10,001)",no index (PK only),sort_buffer_size=128MB,f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY),1189091.35,8.5298,8.3105,20,7428385,514.2,5681,457382,1,0
+E4b,"Q8 (page 10,001)",INDEX(dep_delay),sort_buffer_size=256KB (default),"f:range(ix_dep_delay)[ICP,backward] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)",977427.09,49.2352,48.3417,20,584555,2224.0,142336,1323751,0,0
+E4c,Q8,original: ORDER BY/LIMIT above the joins,1 week,f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY),1191867.4,4.7148,4.794,20,7043896,528.3,5010,73795,4,0
+E4c,Q8,rewrite: ORDER BY/LIMIT in a derived table,1 week,<derived2>:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY) flight:ALL(-)[filesort],38.75,4.7675,4.7563,20,7043896,518.8,5301,73189,0,0
+E4c,Q8,original: ORDER BY/LIMIT above the joins,12 months,f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY),1189344.75,7.0067,7.4066,20,7043894,516.2,5213,73020,164,0
+E4c,Q8,rewrite: ORDER BY/LIMIT in a derived table,12 months,<derived2>:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY) flight:ALL(-)[filesort],38.75,5.3847,5.4413,20,7043894,515.6,5140,72978,0,0
+E5,Q9,no index (PK only),DEN hub,"o:const(uq_airport_iata)[filesort,temp,covering] f:ALL(-)",733286.16,4.116,4.0486,20,7043858,518.4,7332,74343,0,0
+E5,Q9,no index (PK only),GFK small,"o:const(uq_airport_iata)[filesort,temp,covering] f:ALL(-)",733120.74,3.8725,3.8643,14,7043858,518.4,7332,74343,0,0
+E5,Q9,"INDEX(origin_id, flight_date)",DEN hub,"o:const(uq_airport_iata)[filesort,temp,covering] f:ref(ix_flight_origin_date)",157205.32,12.9821,15.7858,20,319209,398.0,25101,1172632,0,0
+E5,Q9,"INDEX(origin_id, flight_date)",GFK small,"o:const(uq_airport_iata)[filesort,temp,covering] f:ref(ix_flight_origin_date)",1180.41,0.3945,0.0372,14,1224,0.0,0,4345,0,0
+E5,Q9,"covering INDEX(origin_id, sched_dep_hour, dep_delay, cancelled)",DEN hub,o:const(uq_airport_iata)[covering] f:ref(ix_origin_hour_cover)[covering],66539.24,0.274,0.0981,20,319209,0.0,0,539,0,0
+E5,Q9,"covering INDEX(origin_id, sched_dep_hour, dep_delay, cancelled)",GFK small,o:const(uq_airport_iata)[covering] f:ref(ix_origin_hour_cover)[covering],125.24,0.0009,0.0008,14,1224,0.0,0,25,0,0
+E5b,Q6,no index (PK only),with LAG() window (Q6),"f:ALL(-)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)",716363.37,3.3187,3.5863,17,7043890,557.9,1574,75797,0,0
+E5b,Q6,no index (PK only),plain ORDER BY (no window),f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY),714639.24,3.0974,3.1491,17,7043891,548.4,2016,75193,0,0
+E5b,Q6,INDEX(tail_number),with LAG() window (Q6),"f:ref(ix_tail)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)",2029.29,0.1849,0.0066,17,2077,0.0,0,7159,0,0
+E5b,Q6,INDEX(tail_number),plain ORDER BY (no window),f:ref(ix_tail)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY),2029.52,0.005,0.0047,17,2078,0.0,0,6204,0,0
+E5b,Q6,"INDEX(tail_number, flight_date, sched_dep_utc)",with LAG() window (Q6),"f:ref(ix_flight_tail_date_dep)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)",45.78,0.0007,0.0007,17,51,0.0,0,95,0,0
+E5b,Q6,"INDEX(tail_number, flight_date, sched_dep_utc)",plain ORDER BY (no window),f:ref(ix_flight_tail_date_dep) o:eq_ref(PRIMARY) d:eq_ref(PRIMARY),28.79,0.0005,0.0005,17,51,0.0,0,95,0,0
+E6q,"Q4, Q10",index nested loop (weather PK eq_ref),"Q4 DEN, 1 month (small input)","o:const(uq_airport_iata)[filesort,temp,covering] f:range(ix_flight_origin_date)[ICP] w:eq_ref(PRIMARY) wc:eq_ref(PRIMARY)",148088.92,0.9816,0.284,4,82896,0.2,11,66303,0,0
+E6q,"Q4, Q10",hash join (weather PK not used for join),"Q4 DEN, 1 month (small input)","o:const(uq_airport_iata)[filesort,temp,covering] f:range(ix_flight_origin_date)[ICP] w:ALL(-)[hash join] wc:eq_ref(PRIMARY)",46302397.62,1.3331,1.5892,4,3211350,150.6,2752,73697,0,0
+E6q,"Q4, Q10",index nested loop (flight PK eq_ref),Q10 12 months (same clustered order),"dc:ALL(-)[filesort,temp] f:eq_ref(PRIMARY) c:eq_ref(PRIMARY)",1962099.0,29.75,32.3182,14,3089793,609.2,2872,2625430,0,0
+E6q,"Q4, Q10","hash join, join_buffer 256KB (spills)",Q10 12 months (same clustered order),"dc:ALL(-)[filesort,temp] f:index(ix_carrier_cover)[covering,hash join] c:eq_ref(PRIMARY)",116576441891.36,9.6644,10.5041,14,8591357,171.1,9738,27967,0,0
+E7,Q3,no index (PK only),"12 months, >= 200 flights","f:ALL(-)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)",842288.08,18.0958,17.9574,20,19856848,520.3,6466,12887426,1,0
+E7,Q3,no index (PK only),"January 2026, >= 20 flights","f:ALL(-)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)",765996.75,6.4283,7.1523,20,8003038,519.9,6436,1033339,1,0
+E7,Q3,INDEX(flight_date),"12 months, >= 200 flights","f:ALL(-)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)",1121452.82,17.22,17.6435,20,19856848,519.6,5982,12887382,1,0
+E7,Q3,INDEX(flight_date),"January 2026, >= 20 flights","f:ALL(-)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)",784991.27,6.5564,6.4209,20,8003038,519.0,5946,1033297,1,0
+E7,Q3,"covering INDEX(origin, dest, cancelled, diverted, arr_delay, date)","12 months, >= 200 flights","o:index(uq_airport_iata)[filesort,temp,covering] f:ref(ix_route_cover)[covering] d:eq_ref(PRIMARY)",24541.24,8.4664,8.2605,20,7051360,162.8,10289,127728,1,0
+E7,Q3,"covering INDEX(origin, dest, cancelled, diverted, arr_delay, date)","January 2026, >= 20 flights","o:index(uq_airport_iata)[filesort,temp,covering] f:ref(ix_route_cover)[covering] d:eq_ref(PRIMARY)",23925.57,5.0861,5.1888,20,7050013,162.7,10287,126363,1,0
+E7b,Q3,no index (PK only),"original: join, then GROUP BY","f:ALL(-)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)",765786.97,23.1331,16.5531,20,19856848,514.6,4902,12886962,1,0
+E7b,Q3,no index (PK only),"rewrite: GROUP BY, then join",<derived2>:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY) flight:ALL(-)[temp],61440.5,8.5716,8.6028,20,7043897,520.3,5268,74199,0,0
+E7b,Q3,"covering INDEX(origin, dest, cancelled, diverted, arr_delay, date)","original: join, then GROUP BY","o:index(uq_airport_iata)[filesort,temp,covering] f:ref(ix_route_cover)[covering] d:eq_ref(PRIMARY)",23925.57,8.2172,8.2326,20,7051360,163.6,10278,127773,1,0
+E7b,Q3,"covering INDEX(origin, dest, cancelled, diverted, arr_delay, date)","rewrite: GROUP BY, then join",<derived2>:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY) flight:index(ix_route_cover)[covering],61440.5,5.3202,5.3901,20,7043897,163.1,10248,24654,0,0

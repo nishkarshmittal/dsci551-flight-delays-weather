@@ -1,0 +1,922 @@
+{
+ "id": "E5b",
+ "title": "Index-provided ordering (with and without a window function)",
+ "query": "Q6",
+ "question": "In what order did one aircraft (N491AS, 17 legs on 2026-01-15) fly its legs, and what delay did each leg inherit?",
+ "focus": "equality on an index prefix + ORDER BY on the next index column; whether MySQL uses the index order to skip the sort for ORDER BY and for LAG() OVER (ORDER BY ...)",
+ "buffer_pool_mb": 128.0,
+ "run_at": "2026-12-01 10:19:02",
+ "variants": [
+  {
+   "design": "no index (PK only)",
+   "condition": "with LAG() window (Q6)",
+   "sql": "SELECT f.sched_dep_utc,\n       f.carrier_code,\n       f.flight_number,\n       o.iata_code                                   AS origin,\n       d.iata_code                                   AS dest,\n       f.crs_dep_time                                AS sched_dep_local,\n       f.dep_delay,\n       f.arr_delay,\n       LAG(f.arr_delay) OVER (ORDER BY f.sched_dep_utc) AS prev_leg_arr_delay\nFROM flight f\nJOIN airport o ON o.airport_id = f.origin_id\nJOIN airport d ON d.airport_id = f.dest_id\nWHERE f.tail_number = %(tail)s\n  AND f.flight_date = %(date)s\nORDER BY f.sched_dep_utc",
+   "params": {
+    "tail": "N491AS",
+    "date": "2026-01-15"
+   },
+   "visible": {
+    "flight": []
+   },
+   "session": {},
+   "trace": true,
+   "runs": 5,
+   "note": "",
+   "setup": [],
+   "explain": [
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "f",
+     "partitions": null,
+     "type": "ALL",
+     "possible_keys": null,
+     "key": null,
+     "key_len": null,
+     "ref": null,
+     "rows": 6806131,
+     "filtered": 0.0,
+     "Extra": "Using where; Using temporary; Using filesort"
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "o",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.origin_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "d",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.dest_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    }
+   ],
+   "explain_tree": "-> Sort: f.sched_dep_utc\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0)\n        -> Temporary table  (cost=0..0 rows=0)\n            -> Window aggregate with buffering: lag(flight.arr_delay) OVER (ORDER BY f.sched_dep_utc ) \n                -> Sort: f.sched_dep_utc\n                    -> Stream results  (cost=716360 rows=1.68)\n                        -> Nested loop inner join  (cost=716360 rows=1.68)\n                            -> Nested loop inner join  (cost=716359 rows=1.68)\n                                -> Filter: ((f.flight_date = DATE'2026-01-15') and (f.tail_number = 'N491AS'))  (cost=716359 rows=1.68)\n                                    -> Table scan on f  (cost=716359 rows=6.81e+6)\n                                -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.309 rows=1)\n                            -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.309 rows=1)\n",
+   "explain_analyze": "-> Sort: f.sched_dep_utc  (actual time=3543..3543 rows=17 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=3543..3543 rows=17 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=3543..3543 rows=17 loops=1)\n            -> Window aggregate with buffering: lag(flight.arr_delay) OVER (ORDER BY f.sched_dep_utc )   (actual time=3543..3543 rows=17 loops=1)\n                -> Sort: f.sched_dep_utc  (actual time=3543..3543 rows=17 loops=1)\n                    -> Stream results  (cost=714635 rows=1.68) (actual time=1659..3543 rows=17 loops=1)\n                        -> Nested loop inner join  (cost=714635 rows=1.68) (actual time=1659..3543 rows=17 loops=1)\n                            -> Nested loop inner join  (cost=714633 rows=1.68) (actual time=1659..3543 rows=17 loops=1)\n                                -> Filter: ((f.flight_date = DATE'2026-01-15') and (f.tail_number = 'N491AS'))  (cost=714632 rows=1.68) (actual time=1658..3542 rows=17 loops=1)\n                                    -> Table scan on f  (cost=714632 rows=6.81e+6) (actual time=4.59..3213 rows=7.04e+6 loops=1)\n                                -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.809 rows=1) (actual time=0.0778..0.0778 rows=1 loops=17)\n                            -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.809 rows=1) (actual time=0.00242..0.00244 rows=1 loops=17)\n",
+   "est_cost": 716363.37,
+   "rows_returned": 17,
+   "times_s": [
+    3.3187,
+    3.5863,
+    4.3996,
+    10.2398,
+    3.4897,
+    3.2879
+   ],
+   "first_s": 3.3187,
+   "median_s": 3.5863,
+   "min_s": 3.2879,
+   "max_s": 10.2398,
+   "status_first": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 2,
+    "Handler_read_first": 1,
+    "Handler_read_key": 34,
+    "Handler_read_last": 0,
+    "Handler_read_next": 0,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 81,
+    "Handler_read_rnd_next": 7043924,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 1,
+    "Sort_merge_passes": 0,
+    "Sort_range": 0,
+    "Sort_rows": 34,
+    "Sort_scan": 2,
+    "Innodb_buffer_pool_read_requests": 80190,
+    "Innodb_buffer_pool_reads": 852,
+    "Innodb_data_read": -3692658688,
+    "Innodb_rows_read": 7043890
+   },
+   "status_warm": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 2,
+    "Handler_read_first": 1,
+    "Handler_read_key": 34,
+    "Handler_read_last": 0,
+    "Handler_read_next": 0,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 81,
+    "Handler_read_rnd_next": 7043924,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 1,
+    "Sort_merge_passes": 0,
+    "Sort_range": 0,
+    "Sort_rows": 34,
+    "Sort_scan": 2,
+    "Innodb_buffer_pool_read_requests": 75797,
+    "Innodb_buffer_pool_reads": 1574,
+    "Innodb_data_read": 584957952,
+    "Innodb_rows_read": 7043890
+   },
+   "filesort": [
+    {
+     "filesort_priority_queue_optimization": {
+      "usable": false,
+      "cause": "not applicable (no LIMIT)"
+     }
+    },
+    {
+     "filesort_summary": {
+      "memory_available": 262144,
+      "key_size": 8,
+      "row_size": 40,
+      "max_rows_per_buffer": 15,
+      "num_rows_estimate": 15,
+      "num_rows_found": 17,
+      "num_initial_chunks_spilled_to_disk": 0,
+      "peak_memory_used": 32920,
+      "sort_algorithm": "std::sort",
+      "sort_mode": "<fixed_sort_key, packed_additional_fields>"
+     }
+    },
+    {
+     "filesort_priority_queue_optimization": {
+      "usable": false,
+      "cause": "not applicable (no LIMIT)"
+     }
+    },
+    {
+     "filesort_summary": {
+      "memory_available": 262144,
+      "key_size": 8,
+      "row_size": 44,
+      "max_rows_per_buffer": 15,
+      "num_rows_estimate": 15,
+      "num_rows_found": 17,
+      "num_initial_chunks_spilled_to_disk": 0,
+      "peak_memory_used": 32920,
+      "sort_algorithm": "std::sort",
+      "sort_mode": "<fixed_sort_key, packed_additional_fields>"
+     }
+    }
+   ],
+   "plan": "f:ALL(-)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)"
+  },
+  {
+   "design": "no index (PK only)",
+   "condition": "plain ORDER BY (no window)",
+   "sql": "SELECT f.sched_dep_utc,\n       f.carrier_code,\n       f.flight_number,\n       o.iata_code                                   AS origin,\n       d.iata_code                                   AS dest,\n       f.crs_dep_time                                AS sched_dep_local,\n       f.dep_delay,\n       f.arr_delay\nFROM flight f\nJOIN airport o ON o.airport_id = f.origin_id\nJOIN airport d ON d.airport_id = f.dest_id\nWHERE f.tail_number = %(tail)s\n  AND f.flight_date = %(date)s\nORDER BY f.sched_dep_utc",
+   "params": {
+    "tail": "N491AS",
+    "date": "2026-01-15"
+   },
+   "visible": {
+    "flight": []
+   },
+   "session": {},
+   "trace": true,
+   "runs": 5,
+   "note": "",
+   "setup": [],
+   "explain": [
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "f",
+     "partitions": null,
+     "type": "ALL",
+     "possible_keys": null,
+     "key": null,
+     "key_len": null,
+     "ref": null,
+     "rows": 6806131,
+     "filtered": 0.0,
+     "Extra": "Using where; Using filesort"
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "o",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.origin_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "d",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.dest_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    }
+   ],
+   "explain_tree": "-> Nested loop inner join  (cost=2.08e+6 rows=6.81e+6)\n    -> Nested loop inner join  (cost=1.4e+6 rows=6.81e+6)\n        -> Sort: f.sched_dep_utc  (cost=714635 rows=6.81e+6)\n            -> Filter: ((f.flight_date = DATE'2026-01-15') and (f.tail_number = 'N491AS'))  (cost=714635 rows=6.81e+6)\n                -> Table scan on f  (cost=714635 rows=6.81e+6)\n        -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.809 rows=1)\n    -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.809 rows=1)\n",
+   "explain_analyze": "-> Nested loop inner join  (cost=2.08e+6 rows=6.81e+6) (actual time=3425..3425 rows=17 loops=1)\n    -> Nested loop inner join  (cost=1.39e+6 rows=6.81e+6) (actual time=3424..3424 rows=17 loops=1)\n        -> Sort: f.sched_dep_utc  (cost=714181 rows=6.81e+6) (actual time=3423..3423 rows=17 loops=1)\n            -> Filter: ((f.flight_date = DATE'2026-01-15') and (f.tail_number = 'N491AS'))  (cost=714181 rows=6.81e+6) (actual time=1586..3423 rows=17 loops=1)\n                -> Table scan on f  (cost=714181 rows=6.81e+6) (actual time=4.09..3106 rows=7.04e+6 loops=1)\n        -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.309 rows=1) (actual time=0.0682..0.0682 rows=1 loops=17)\n    -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.309 rows=1) (actual time=0.0256..0.0256 rows=1 loops=17)\n",
+   "est_cost": 714639.24,
+   "rows_returned": 17,
+   "times_s": [
+    3.0974,
+    3.1491,
+    3.177,
+    3.2037,
+    3.1477,
+    3.1375
+   ],
+   "first_s": 3.0974,
+   "median_s": 3.1491,
+   "min_s": 3.1375,
+   "max_s": 3.2037,
+   "status_first": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 0,
+    "Handler_read_first": 1,
+    "Handler_read_key": 35,
+    "Handler_read_last": 0,
+    "Handler_read_next": 0,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 0,
+    "Handler_read_rnd_next": 7043858,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 1,
+    "Sort_merge_passes": 0,
+    "Sort_range": 0,
+    "Sort_rows": 17,
+    "Sort_scan": 1,
+    "Innodb_buffer_pool_read_requests": 75796,
+    "Innodb_buffer_pool_reads": 1574,
+    "Innodb_data_read": -3710009344,
+    "Innodb_rows_read": 7043891
+   },
+   "status_warm": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 0,
+    "Handler_read_first": 1,
+    "Handler_read_key": 35,
+    "Handler_read_last": 0,
+    "Handler_read_next": 0,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 0,
+    "Handler_read_rnd_next": 7043858,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 1,
+    "Sort_merge_passes": 0,
+    "Sort_range": 0,
+    "Sort_rows": 17,
+    "Sort_scan": 1,
+    "Innodb_buffer_pool_read_requests": 75193,
+    "Innodb_buffer_pool_reads": 2016,
+    "Innodb_data_read": 575078400,
+    "Innodb_rows_read": 7043891
+   },
+   "filesort": [
+    {
+     "filesort_priority_queue_optimization": {
+      "usable": false,
+      "cause": "not applicable (no LIMIT)"
+     }
+    },
+    {
+     "filesort_summary": {
+      "memory_available": 262144,
+      "key_size": 8,
+      "row_size": 48,
+      "max_rows_per_buffer": 4681,
+      "num_rows_estimate": 6806131,
+      "num_rows_found": 17,
+      "num_initial_chunks_spilled_to_disk": 0,
+      "peak_memory_used": 32920,
+      "sort_algorithm": "std::sort",
+      "sort_mode": "<fixed_sort_key, packed_additional_fields>"
+     }
+    }
+   ],
+   "plan": "f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)"
+  },
+  {
+   "design": "INDEX(tail_number)",
+   "condition": "with LAG() window (Q6)",
+   "sql": "SELECT f.sched_dep_utc,\n       f.carrier_code,\n       f.flight_number,\n       o.iata_code                                   AS origin,\n       d.iata_code                                   AS dest,\n       f.crs_dep_time                                AS sched_dep_local,\n       f.dep_delay,\n       f.arr_delay,\n       LAG(f.arr_delay) OVER (ORDER BY f.sched_dep_utc) AS prev_leg_arr_delay\nFROM flight f\nJOIN airport o ON o.airport_id = f.origin_id\nJOIN airport d ON d.airport_id = f.dest_id\nWHERE f.tail_number = %(tail)s\n  AND f.flight_date = %(date)s\nORDER BY f.sched_dep_utc",
+   "params": {
+    "tail": "N491AS",
+    "date": "2026-01-15"
+   },
+   "visible": {
+    "flight": [
+     "ix_tail"
+    ]
+   },
+   "session": {},
+   "trace": true,
+   "runs": 5,
+   "note": "",
+   "setup": [],
+   "explain": [
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "f",
+     "partitions": null,
+     "type": "ref",
+     "possible_keys": "ix_tail",
+     "key": "ix_tail",
+     "key_len": "9",
+     "ref": "const",
+     "rows": 2044,
+     "filtered": 0.27,
+     "Extra": "Using where; Using temporary; Using filesort"
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "o",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.origin_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "d",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.dest_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    }
+   ],
+   "explain_tree": "-> Sort: f.sched_dep_utc\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0)\n        -> Temporary table  (cost=0..0 rows=0)\n            -> Window aggregate with buffering: lag(flight.arr_delay) OVER (ORDER BY f.sched_dep_utc ) \n                -> Sort: f.sched_dep_utc\n                    -> Stream results  (cost=1820 rows=5.58)\n                        -> Nested loop inner join  (cost=1820 rows=5.58)\n                            -> Nested loop inner join  (cost=1818 rows=5.58)\n                                -> Filter: (f.flight_date = DATE'2026-01-15')  (cost=1816 rows=5.58)\n                                    -> Index lookup on f using ix_tail (tail_number='N491AS')  (cost=1816 rows=2044)\n                                -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.268 rows=1)\n                            -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.268 rows=1)\n",
+   "explain_analyze": "-> Sort: f.sched_dep_utc  (actual time=3.85..3.85 rows=17 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=3.83..3.84 rows=17 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=3.83..3.83 rows=17 loops=1)\n            -> Window aggregate with buffering: lag(flight.arr_delay) OVER (ORDER BY f.sched_dep_utc )   (actual time=3.81..3.83 rows=17 loops=1)\n                -> Sort: f.sched_dep_utc  (actual time=3.79..3.79 rows=17 loops=1)\n                    -> Stream results  (cost=1826 rows=5.58) (actual time=1.5..3.78 rows=17 loops=1)\n                        -> Nested loop inner join  (cost=1826 rows=5.58) (actual time=1.49..3.77 rows=17 loops=1)\n                            -> Nested loop inner join  (cost=1824 rows=5.58) (actual time=1.49..3.76 rows=17 loops=1)\n                                -> Filter: (f.flight_date = DATE'2026-01-15')  (cost=1822 rows=5.58) (actual time=1.49..3.74 rows=17 loops=1)\n                                    -> Index lookup on f using ix_tail (tail_number='N491AS')  (cost=1822 rows=2044) (actual time=0.387..3.66 rows=2044 loops=1)\n                                -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.268 rows=1) (actual time=929e-6..941e-6 rows=1 loops=17)\n                            -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.268 rows=1) (actual time=700e-6..724e-6 rows=1 loops=17)\n",
+   "est_cost": 2029.29,
+   "rows_returned": 17,
+   "times_s": [
+    0.1849,
+    0.0066,
+    0.0064,
+    0.0082,
+    0.0049,
+    0.008
+   ],
+   "first_s": 0.1849,
+   "median_s": 0.0066,
+   "min_s": 0.0049,
+   "max_s": 0.0082,
+   "status_first": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 2,
+    "Handler_read_first": 0,
+    "Handler_read_key": 34,
+    "Handler_read_last": 0,
+    "Handler_read_next": 2044,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 81,
+    "Handler_read_rnd_next": 66,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 0,
+    "Sort_merge_passes": 0,
+    "Sort_range": 0,
+    "Sort_rows": 34,
+    "Sort_scan": 2,
+    "Innodb_buffer_pool_read_requests": 12221,
+    "Innodb_buffer_pool_reads": 754,
+    "Innodb_data_read": 12353536,
+    "Innodb_rows_read": 2077
+   },
+   "status_warm": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 2,
+    "Handler_read_first": 0,
+    "Handler_read_key": 34,
+    "Handler_read_last": 0,
+    "Handler_read_next": 2044,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 81,
+    "Handler_read_rnd_next": 66,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 0,
+    "Sort_merge_passes": 0,
+    "Sort_range": 0,
+    "Sort_rows": 34,
+    "Sort_scan": 2,
+    "Innodb_buffer_pool_read_requests": 7159,
+    "Innodb_buffer_pool_reads": 0,
+    "Innodb_data_read": 0,
+    "Innodb_rows_read": 2077
+   },
+   "filesort": [
+    {
+     "filesort_priority_queue_optimization": {
+      "usable": false,
+      "cause": "not applicable (no LIMIT)"
+     }
+    },
+    {
+     "filesort_summary": {
+      "memory_available": 262144,
+      "key_size": 8,
+      "row_size": 40,
+      "max_rows_per_buffer": 15,
+      "num_rows_estimate": 15,
+      "num_rows_found": 17,
+      "num_initial_chunks_spilled_to_disk": 0,
+      "peak_memory_used": 32920,
+      "sort_algorithm": "std::sort",
+      "sort_mode": "<fixed_sort_key, packed_additional_fields>"
+     }
+    },
+    {
+     "filesort_priority_queue_optimization": {
+      "usable": false,
+      "cause": "not applicable (no LIMIT)"
+     }
+    },
+    {
+     "filesort_summary": {
+      "memory_available": 262144,
+      "key_size": 8,
+      "row_size": 44,
+      "max_rows_per_buffer": 15,
+      "num_rows_estimate": 15,
+      "num_rows_found": 17,
+      "num_initial_chunks_spilled_to_disk": 0,
+      "peak_memory_used": 32920,
+      "sort_algorithm": "std::sort",
+      "sort_mode": "<fixed_sort_key, packed_additional_fields>"
+     }
+    }
+   ],
+   "plan": "f:ref(ix_tail)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)"
+  },
+  {
+   "design": "INDEX(tail_number)",
+   "condition": "plain ORDER BY (no window)",
+   "sql": "SELECT f.sched_dep_utc,\n       f.carrier_code,\n       f.flight_number,\n       o.iata_code                                   AS origin,\n       d.iata_code                                   AS dest,\n       f.crs_dep_time                                AS sched_dep_local,\n       f.dep_delay,\n       f.arr_delay\nFROM flight f\nJOIN airport o ON o.airport_id = f.origin_id\nJOIN airport d ON d.airport_id = f.dest_id\nWHERE f.tail_number = %(tail)s\n  AND f.flight_date = %(date)s\nORDER BY f.sched_dep_utc",
+   "params": {
+    "tail": "N491AS",
+    "date": "2026-01-15"
+   },
+   "visible": {
+    "flight": [
+     "ix_tail"
+    ]
+   },
+   "session": {},
+   "trace": true,
+   "runs": 5,
+   "note": "",
+   "setup": [],
+   "explain": [
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "f",
+     "partitions": null,
+     "type": "ref",
+     "possible_keys": "ix_tail",
+     "key": "ix_tail",
+     "key_len": "9",
+     "ref": "const",
+     "rows": 2044,
+     "filtered": 0.27,
+     "Extra": "Using where; Using filesort"
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "o",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.origin_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "d",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.dest_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    }
+   ],
+   "explain_tree": "-> Nested loop inner join  (cost=2233 rows=2044)\n    -> Nested loop inner join  (cost=2028 rows=2044)\n        -> Sort: f.sched_dep_utc  (cost=1822 rows=2044)\n            -> Filter: (f.flight_date = DATE'2026-01-15')  (cost=1822 rows=2044)\n                -> Index lookup on f using ix_tail (tail_number='N491AS')  (cost=1822 rows=2044)\n        -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.268 rows=1)\n    -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.268 rows=1)\n",
+   "explain_analyze": "-> Nested loop inner join  (cost=2238 rows=2044) (actual time=3.18..3.21 rows=17 loops=1)\n    -> Nested loop inner join  (cost=2032 rows=2044) (actual time=3.18..3.19 rows=17 loops=1)\n        -> Sort: f.sched_dep_utc  (cost=1826 rows=2044) (actual time=3.17..3.17 rows=17 loops=1)\n            -> Filter: (f.flight_date = DATE'2026-01-15')  (cost=1826 rows=2044) (actual time=1.29..3.15 rows=17 loops=1)\n                -> Index lookup on f using ix_tail (tail_number='N491AS')  (cost=1826 rows=2044) (actual time=0.286..3.08 rows=2044 loops=1)\n        -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.268 rows=1) (actual time=924e-6..953e-6 rows=1 loops=17)\n    -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.268 rows=1) (actual time=812e-6..829e-6 rows=1 loops=17)\n",
+   "est_cost": 2029.52,
+   "rows_returned": 17,
+   "times_s": [
+    0.005,
+    0.0049,
+    0.0047,
+    0.013,
+    0.0039,
+    0.0035
+   ],
+   "first_s": 0.005,
+   "median_s": 0.0047,
+   "min_s": 0.0035,
+   "max_s": 0.013,
+   "status_first": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 0,
+    "Handler_read_first": 0,
+    "Handler_read_key": 35,
+    "Handler_read_last": 0,
+    "Handler_read_next": 2044,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 0,
+    "Handler_read_rnd_next": 0,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 0,
+    "Sort_merge_passes": 0,
+    "Sort_range": 0,
+    "Sort_rows": 17,
+    "Sort_scan": 1,
+    "Innodb_buffer_pool_read_requests": 6811,
+    "Innodb_buffer_pool_reads": 0,
+    "Innodb_data_read": 0,
+    "Innodb_rows_read": 2078
+   },
+   "status_warm": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 0,
+    "Handler_read_first": 0,
+    "Handler_read_key": 35,
+    "Handler_read_last": 0,
+    "Handler_read_next": 2044,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 0,
+    "Handler_read_rnd_next": 0,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 0,
+    "Sort_merge_passes": 0,
+    "Sort_range": 0,
+    "Sort_rows": 17,
+    "Sort_scan": 1,
+    "Innodb_buffer_pool_read_requests": 6204,
+    "Innodb_buffer_pool_reads": 0,
+    "Innodb_data_read": 0,
+    "Innodb_rows_read": 2078
+   },
+   "filesort": [
+    {
+     "filesort_priority_queue_optimization": {
+      "usable": false,
+      "cause": "not applicable (no LIMIT)"
+     }
+    },
+    {
+     "filesort_summary": {
+      "memory_available": 262144,
+      "key_size": 8,
+      "row_size": 48,
+      "max_rows_per_buffer": 2044,
+      "num_rows_estimate": 2044,
+      "num_rows_found": 17,
+      "num_initial_chunks_spilled_to_disk": 0,
+      "peak_memory_used": 32920,
+      "sort_algorithm": "std::sort",
+      "sort_mode": "<fixed_sort_key, packed_additional_fields>"
+     }
+    }
+   ],
+   "plan": "f:ref(ix_tail)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)"
+  },
+  {
+   "design": "INDEX(tail_number, flight_date, sched_dep_utc)",
+   "condition": "with LAG() window (Q6)",
+   "sql": "SELECT f.sched_dep_utc,\n       f.carrier_code,\n       f.flight_number,\n       o.iata_code                                   AS origin,\n       d.iata_code                                   AS dest,\n       f.crs_dep_time                                AS sched_dep_local,\n       f.dep_delay,\n       f.arr_delay,\n       LAG(f.arr_delay) OVER (ORDER BY f.sched_dep_utc) AS prev_leg_arr_delay\nFROM flight f\nJOIN airport o ON o.airport_id = f.origin_id\nJOIN airport d ON d.airport_id = f.dest_id\nWHERE f.tail_number = %(tail)s\n  AND f.flight_date = %(date)s\nORDER BY f.sched_dep_utc",
+   "params": {
+    "tail": "N491AS",
+    "date": "2026-01-15"
+   },
+   "visible": {
+    "flight": [
+     "ix_flight_tail_date_dep"
+    ]
+   },
+   "session": {},
+   "trace": true,
+   "runs": 5,
+   "note": "",
+   "setup": [],
+   "explain": [
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "f",
+     "partitions": null,
+     "type": "ref",
+     "possible_keys": "ix_flight_tail_date_dep",
+     "key": "ix_flight_tail_date_dep",
+     "key_len": "12",
+     "ref": "const,const",
+     "rows": 17,
+     "filtered": 100.0,
+     "Extra": "Using temporary; Using filesort"
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "o",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.origin_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "d",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.dest_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    }
+   ],
+   "explain_tree": "-> Sort: f.sched_dep_utc\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0)\n        -> Temporary table  (cost=0..0 rows=0)\n            -> Window aggregate with buffering: lag(flight.arr_delay) OVER (ORDER BY f.sched_dep_utc ) \n                -> Sort: f.sched_dep_utc\n                    -> Stream results  (cost=28.8 rows=17)\n                        -> Nested loop inner join  (cost=28.8 rows=17)\n                            -> Nested loop inner join  (cost=22.8 rows=17)\n                                -> Index lookup on f using ix_flight_tail_date_dep (tail_number='N491AS', flight_date=DATE'2026-01-15')  (cost=16.9 rows=17)\n                                -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.256 rows=1)\n                            -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.256 rows=1)\n",
+   "explain_analyze": "-> Sort: f.sched_dep_utc  (actual time=0.122..0.123 rows=17 loops=1)\n    -> Table scan on <temporary>  (cost=2.5..2.5 rows=0) (actual time=0.116..0.117 rows=17 loops=1)\n        -> Temporary table  (cost=0..0 rows=0) (actual time=0.115..0.115 rows=17 loops=1)\n            -> Window aggregate with buffering: lag(flight.arr_delay) OVER (ORDER BY f.sched_dep_utc )   (actual time=0.0957..0.113 rows=17 loops=1)\n                -> Sort: f.sched_dep_utc  (actual time=0.0833..0.0842 rows=17 loops=1)\n                    -> Stream results  (cost=28.8 rows=17) (actual time=0.0417..0.0746 rows=17 loops=1)\n                        -> Nested loop inner join  (cost=28.8 rows=17) (actual time=0.0398..0.0672 rows=17 loops=1)\n                            -> Nested loop inner join  (cost=22.8 rows=17) (actual time=0.0381..0.0535 rows=17 loops=1)\n                                -> Index lookup on f using ix_flight_tail_date_dep (tail_number='N491AS', flight_date=DATE'2026-01-15')  (cost=16.9 rows=17) (actual time=0.0344..0.0375 rows=17 loops=1)\n                                -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.256 rows=1) (actual time=812e-6..824e-6 rows=1 loops=17)\n                            -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.256 rows=1) (actual time=694e-6..712e-6 rows=1 loops=17)\n",
+   "est_cost": 45.78,
+   "rows_returned": 17,
+   "times_s": [
+    0.0007,
+    0.0007,
+    0.0007,
+    0.0007,
+    0.0007,
+    0.0007
+   ],
+   "first_s": 0.0007,
+   "median_s": 0.0007,
+   "min_s": 0.0007,
+   "max_s": 0.0007,
+   "status_first": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 2,
+    "Handler_read_first": 0,
+    "Handler_read_key": 35,
+    "Handler_read_last": 0,
+    "Handler_read_next": 17,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 81,
+    "Handler_read_rnd_next": 66,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 0,
+    "Sort_merge_passes": 0,
+    "Sort_range": 0,
+    "Sort_rows": 34,
+    "Sort_scan": 2,
+    "Innodb_buffer_pool_read_requests": 95,
+    "Innodb_buffer_pool_reads": 0,
+    "Innodb_data_read": 0,
+    "Innodb_rows_read": 51
+   },
+   "status_warm": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 2,
+    "Handler_read_first": 0,
+    "Handler_read_key": 35,
+    "Handler_read_last": 0,
+    "Handler_read_next": 17,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 81,
+    "Handler_read_rnd_next": 66,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 0,
+    "Sort_merge_passes": 0,
+    "Sort_range": 0,
+    "Sort_rows": 34,
+    "Sort_scan": 2,
+    "Innodb_buffer_pool_read_requests": 95,
+    "Innodb_buffer_pool_reads": 0,
+    "Innodb_data_read": 0,
+    "Innodb_rows_read": 51
+   },
+   "filesort": [
+    {
+     "filesort_priority_queue_optimization": {
+      "usable": false,
+      "cause": "not applicable (no LIMIT)"
+     }
+    },
+    {
+     "filesort_summary": {
+      "memory_available": 262144,
+      "key_size": 8,
+      "row_size": 40,
+      "max_rows_per_buffer": 17,
+      "num_rows_estimate": 17,
+      "num_rows_found": 17,
+      "num_initial_chunks_spilled_to_disk": 0,
+      "peak_memory_used": 32920,
+      "sort_algorithm": "std::sort",
+      "sort_mode": "<fixed_sort_key, packed_additional_fields>"
+     }
+    },
+    {
+     "filesort_priority_queue_optimization": {
+      "usable": false,
+      "cause": "not applicable (no LIMIT)"
+     }
+    },
+    {
+     "filesort_summary": {
+      "memory_available": 262144,
+      "key_size": 8,
+      "row_size": 44,
+      "max_rows_per_buffer": 15,
+      "num_rows_estimate": 15,
+      "num_rows_found": 17,
+      "num_initial_chunks_spilled_to_disk": 0,
+      "peak_memory_used": 32920,
+      "sort_algorithm": "std::sort",
+      "sort_mode": "<fixed_sort_key, packed_additional_fields>"
+     }
+    }
+   ],
+   "plan": "f:ref(ix_flight_tail_date_dep)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)"
+  },
+  {
+   "design": "INDEX(tail_number, flight_date, sched_dep_utc)",
+   "condition": "plain ORDER BY (no window)",
+   "sql": "SELECT f.sched_dep_utc,\n       f.carrier_code,\n       f.flight_number,\n       o.iata_code                                   AS origin,\n       d.iata_code                                   AS dest,\n       f.crs_dep_time                                AS sched_dep_local,\n       f.dep_delay,\n       f.arr_delay\nFROM flight f\nJOIN airport o ON o.airport_id = f.origin_id\nJOIN airport d ON d.airport_id = f.dest_id\nWHERE f.tail_number = %(tail)s\n  AND f.flight_date = %(date)s\nORDER BY f.sched_dep_utc",
+   "params": {
+    "tail": "N491AS",
+    "date": "2026-01-15"
+   },
+   "visible": {
+    "flight": [
+     "ix_flight_tail_date_dep"
+    ]
+   },
+   "session": {},
+   "trace": true,
+   "runs": 5,
+   "note": "",
+   "setup": [],
+   "explain": [
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "f",
+     "partitions": null,
+     "type": "ref",
+     "possible_keys": "ix_flight_tail_date_dep",
+     "key": "ix_flight_tail_date_dep",
+     "key_len": "12",
+     "ref": "const,const",
+     "rows": 17,
+     "filtered": 100.0,
+     "Extra": null
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "o",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.origin_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "d",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.dest_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    }
+   ],
+   "explain_tree": "-> Nested loop inner join  (cost=28.8 rows=17)\n    -> Nested loop inner join  (cost=22.8 rows=17)\n        -> Index lookup on f using ix_flight_tail_date_dep (tail_number='N491AS', flight_date=DATE'2026-01-15')  (cost=16.9 rows=17)\n        -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.256 rows=1)\n    -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.256 rows=1)\n",
+   "explain_analyze": "-> Nested loop inner join  (cost=28.8 rows=17) (actual time=0.0409..0.0693 rows=17 loops=1)\n    -> Nested loop inner join  (cost=22.8 rows=17) (actual time=0.0393..0.0559 rows=17 loops=1)\n        -> Index lookup on f using ix_flight_tail_date_dep (tail_number='N491AS', flight_date=DATE'2026-01-15')  (cost=16.9 rows=17) (actual time=0.0339..0.0368 rows=17 loops=1)\n        -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.256 rows=1) (actual time=888e-6..894e-6 rows=1 loops=17)\n    -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.256 rows=1) (actual time=700e-6..712e-6 rows=1 loops=17)\n",
+   "est_cost": 28.79,
+   "rows_returned": 17,
+   "times_s": [
+    0.0005,
+    0.0005,
+    0.0005,
+    0.0005,
+    0.0005,
+    0.0005
+   ],
+   "first_s": 0.0005,
+   "median_s": 0.0005,
+   "min_s": 0.0005,
+   "max_s": 0.0005,
+   "status_first": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 0,
+    "Handler_read_first": 0,
+    "Handler_read_key": 35,
+    "Handler_read_last": 0,
+    "Handler_read_next": 17,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 0,
+    "Handler_read_rnd_next": 0,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 0,
+    "Sort_merge_passes": 0,
+    "Sort_range": 0,
+    "Sort_rows": 0,
+    "Sort_scan": 0,
+    "Innodb_buffer_pool_read_requests": 95,
+    "Innodb_buffer_pool_reads": 0,
+    "Innodb_data_read": 0,
+    "Innodb_rows_read": 51
+   },
+   "status_warm": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 0,
+    "Handler_read_first": 0,
+    "Handler_read_key": 35,
+    "Handler_read_last": 0,
+    "Handler_read_next": 17,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 0,
+    "Handler_read_rnd_next": 0,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 0,
+    "Sort_merge_passes": 0,
+    "Sort_range": 0,
+    "Sort_rows": 0,
+    "Sort_scan": 0,
+    "Innodb_buffer_pool_read_requests": 95,
+    "Innodb_buffer_pool_reads": 0,
+    "Innodb_data_read": 0,
+    "Innodb_rows_read": 51
+   },
+   "filesort": [],
+   "plan": "f:ref(ix_flight_tail_date_dep) o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)"
+  }
+ ]
+}

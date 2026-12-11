@@ -1,0 +1,83 @@
+﻿
+=== E5b: Index-provided ordering (with and without a window function)  (buffer pool 128 MB)
+  no index (PK only)                 with LAG() window (Q6)     first    3.319s  median    3.586s  rows    17  f:ALL(-)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  no index (PK only)                 plain ORDER BY (no window) first    3.097s  median    3.149s  rows    17  f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  INDEX(tail_number)                 with LAG() window (Q6)     first    0.185s  median    0.007s  rows    17  f:ref(ix_tail)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  INDEX(tail_number)                 plain ORDER BY (no window) first    0.005s  median    0.005s  rows    17  f:ref(ix_tail)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  INDEX(tail_number, flight_date, sched_dep_utc) with LAG() window (Q6)     first    0.001s  median    0.001s  rows    17  f:ref(ix_flight_tail_date_dep)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  INDEX(tail_number, flight_date, sched_dep_utc) plain ORDER BY (no window) first    0.001s  median    0.001s  rows    17  f:ref(ix_flight_tail_date_dep) o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+
+=== E1: Selection: single vs composite index and column order  (buffer pool 128 MB)
+  no index (PK only)                 DEN hub, 1 day             first    2.981s  median    3.145s  rows    50  o:const(uq_airport_iata)[filesort,covering] f:ALL(-) d:eq_ref(PRIMARY)
+  no index (PK only)                 DEN hub, 12 months         first    3.219s  median    3.241s  rows    50  o:const(uq_airport_iata)[filesort,covering] f:ALL(-) d:eq_ref(PRIMARY)
+  no index (PK only)                 GFK small, 1 day           first    3.104s  median    3.117s  rows     0  o:const(uq_airport_iata)[filesort,covering] f:ALL(-) d:eq_ref(PRIMARY)
+  no index (PK only)                 GFK small, 12 months       first    3.137s  median    3.106s  rows    50  o:const(uq_airport_iata)[filesort,covering] f:ALL(-) d:eq_ref(PRIMARY)
+  INDEX(origin_id)                   DEN hub, 1 day             first    5.701s  median    7.596s  rows    50  o:const(uq_airport_iata)[filesort,covering] f:ref(ix_origin) d:eq_ref(PRIMARY)
+  INDEX(origin_id)                   DEN hub, 12 months         first    9.259s  median    9.336s  rows    50  o:const(uq_airport_iata)[filesort,covering] f:ref(ix_origin) d:eq_ref(PRIMARY)
+  INDEX(origin_id)                   GFK small, 1 day           first    0.262s  median    0.021s  rows     0  o:const(uq_airport_iata)[filesort,covering] f:ref(ix_origin) d:eq_ref(PRIMARY)
+  INDEX(origin_id)                   GFK small, 12 months       first    0.006s  median    0.006s  rows    50  o:const(uq_airport_iata)[filesort,covering] f:ref(ix_origin) d:eq_ref(PRIMARY)
+  INDEX(flight_date)                 DEN hub, 1 day             first    0.089s  median    0.065s  rows    50  o:const(uq_airport_iata)[filesort,covering] f:ref(ix_date) d:eq_ref(PRIMARY)
+  INDEX(flight_date)                 DEN hub, 12 months         first    4.092s  median    3.500s  rows    50  o:const(uq_airport_iata)[filesort,covering] f:ALL(-) d:eq_ref(PRIMARY)
+  INDEX(flight_date)                 GFK small, 1 day           first    0.053s  median    0.049s  rows     0  o:const(uq_airport_iata)[filesort,covering] f:ref(ix_date) d:eq_ref(PRIMARY)
+  INDEX(flight_date)                 GFK small, 12 months       first    3.259s  median    3.432s  rows    50  o:const(uq_airport_iata)[filesort,covering] f:ALL(-) d:eq_ref(PRIMARY)
+  INDEX(origin_id, flight_date)      DEN hub, 1 day             first    0.019s  median    0.005s  rows    50  o:const(uq_airport_iata)[filesort,covering] f:ref(ix_flight_origin_date) d:eq_ref(PRIMARY)
+  INDEX(origin_id, flight_date)      DEN hub, 12 months         first   12.001s  median   11.491s  rows    50  o:const(uq_airport_iata)[filesort,covering] f:range(ix_flight_origin_date)[ICP] d:eq_ref(PRIMARY)
+  INDEX(origin_id, flight_date)      GFK small, 1 day           first    0.001s  median    0.000s  rows     0  o:const(uq_airport_iata)[filesort,covering] f:ref(ix_flight_origin_date) d:eq_ref(PRIMARY)
+  INDEX(origin_id, flight_date)      GFK small, 12 months       first    0.330s  median    0.021s  rows    50  o:const(uq_airport_iata)[filesort,covering] f:range(ix_flight_origin_date)[ICP] d:eq_ref(PRIMARY)
+  INDEX(flight_date, origin_id)      DEN hub, 1 day             first    0.036s  median    0.007s  rows    50  o:const(uq_airport_iata)[filesort,covering] f:ref(ix_date_origin) d:eq_ref(PRIMARY)
+  INDEX(flight_date, origin_id)      DEN hub, 12 months         first    4.327s  median    3.787s  rows    50  o:const(uq_airport_iata)[filesort,covering] f:ALL(-) d:eq_ref(PRIMARY)
+  INDEX(flight_date, origin_id)      GFK small, 1 day           first    0.002s  median    0.000s  rows     0  o:const(uq_airport_iata)[filesort,covering] f:ref(ix_date_origin) d:eq_ref(PRIMARY)
+  INDEX(flight_date, origin_id)      GFK small, 12 months       first    3.659s  median    3.660s  rows    50  o:const(uq_airport_iata)[filesort,covering] f:ALL(-) d:eq_ref(PRIMARY)
+
+=== E2: Selectivity: when MySQL ignores an index; covering index  (buffer pool 128 MB)
+  no index (PK only)                 WN 19.7% of rows           first    3.880s  median    3.877s  rows    12  f:ALL(-)[filesort,temp]
+  no index (PK only)                 AS 4.3% of rows            first    3.293s  median    3.331s  rows    12  f:ALL(-)[filesort,temp]
+  no index (PK only)                 HA 0.5% of rows            first    3.173s  median    3.500s  rows     5  f:ALL(-)[filesort,temp]
+  INDEX(carrier_code)                WN 19.7% of rows           first    8.437s  median    9.474s  rows    12  f:ref(ix_carrier)[filesort,temp]
+  INDEX(carrier_code)                AS 4.3% of rows            first    2.504s  median    1.047s  rows    12  f:ref(ix_carrier)[filesort,temp]
+  INDEX(carrier_code)                HA 0.5% of rows            first    0.399s  median    0.139s  rows     5  f:ref(ix_carrier)[filesort,temp]
+  INDEX(carrier_code) FORCED         WN 19.7% of rows           first   10.604s  median   11.808s  rows    12  f:ref(ix_carrier)[filesort,temp]
+  INDEX(carrier_code) FORCED         AS 4.3% of rows            first    0.815s  median    0.760s  rows    12  f:ref(ix_carrier)[filesort,temp]
+  INDEX(carrier_code) FORCED         HA 0.5% of rows            first    0.313s  median    0.128s  rows     5  f:ref(ix_carrier)[filesort,temp]
+  covering INDEX(carrier, date, arr_delay, cancelled) WN 19.7% of rows           first    1.702s  median    0.865s  rows    12  f:ref(ix_carrier_cover)[filesort,temp,covering]
+  covering INDEX(carrier, date, arr_delay, cancelled) AS 4.3% of rows            first    0.216s  median    0.188s  rows    12  f:ref(ix_carrier_cover)[filesort,temp,covering]
+  covering INDEX(carrier, date, arr_delay, cancelled) HA 0.5% of rows            first    0.025s  median    0.021s  rows     5  f:ref(ix_carrier_cover)[filesort,temp,covering]
+
+=== E4: Sorting: top-N filesort vs index-provided order  (buffer pool 128 MB)
+  no index (PK only)                 1 week                     first    4.541s  median    4.365s  rows    20  f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  no index (PK only)                 1 month                    first    4.506s  median    4.570s  rows    20  f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  no index (PK only)                 12 months                  first    6.690s  median    7.849s  rows    20  f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  INDEX(flight_date)                 1 week                     first    0.483s  median    0.309s  rows    20  f:range(ix_date)[filesort,ICP] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  INDEX(flight_date)                 1 month                    first    4.802s  median    4.791s  rows    20  f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  INDEX(flight_date)                 12 months                  first    6.839s  median    7.682s  rows    20  f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  INDEX(dep_delay)                   1 week                     first    0.590s  median    0.013s  rows    20  f:range(ix_dep_delay)[ICP,backward] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  INDEX(dep_delay)                   1 month                    first    0.011s  median    0.012s  rows    20  f:range(ix_dep_delay)[ICP,backward] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  INDEX(dep_delay)                   12 months                  first    0.013s  median    0.011s  rows    20  f:range(ix_dep_delay)[ICP,backward] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  INDEX(flight_date, dep_delay)      1 week                     first    1.694s  median    0.415s  rows    20  f:range(ix_date_delay)[filesort,ICP] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  INDEX(flight_date, dep_delay)      1 month                    first    4.981s  median    4.924s  rows    20  f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  INDEX(flight_date, dep_delay)      12 months                  first    7.186s  median    7.751s  rows    20  f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+
+=== E4b: Sorting: external merge sort and sort_buffer_size  (buffer pool 128 MB)
+  no index (PK only)                 sort_buffer_size=32KB      first    8.412s  median    8.532s  rows    20  f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  no index (PK only)                 sort_buffer_size=256KB (default) first    8.453s  median    8.257s  rows    20  f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  no index (PK only)                 sort_buffer_size=2MB       first    7.879s  median    8.054s  rows    20  f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  no index (PK only)                 sort_buffer_size=16MB      first    7.668s  median    7.934s  rows    20  f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  no index (PK only)                 sort_buffer_size=128MB     first    8.530s  median    8.310s  rows    20  f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  INDEX(dep_delay)                   sort_buffer_size=256KB (default) first   49.235s  median   48.342s  rows    20  f:range(ix_dep_delay)[ICP,backward] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+
+=== E5: Covering index and index-ordered GROUP BY  (buffer pool 128 MB)
+  no index (PK only)                 DEN hub                    first    4.116s  median    4.049s  rows    20  o:const(uq_airport_iata)[filesort,temp,covering] f:ALL(-)
+  no index (PK only)                 GFK small                  first    3.873s  median    3.864s  rows    14  o:const(uq_airport_iata)[filesort,temp,covering] f:ALL(-)
+  INDEX(origin_id, flight_date)      DEN hub                    first   12.982s  median   15.786s  rows    20  o:const(uq_airport_iata)[filesort,temp,covering] f:ref(ix_flight_origin_date)
+  INDEX(origin_id, flight_date)      GFK small                  first    0.395s  median    0.037s  rows    14  o:const(uq_airport_iata)[filesort,temp,covering] f:ref(ix_flight_origin_date)
+  covering INDEX(origin_id, sched_dep_hour, dep_delay, cancelled) DEN hub                    first    0.274s  median    0.098s  rows    20  o:const(uq_airport_iata)[covering] f:ref(ix_origin_hour_cover)[covering]
+  covering INDEX(origin_id, sched_dep_hour, dep_delay, cancelled) GFK small                  first    0.001s  median    0.001s  rows    14  o:const(uq_airport_iata)[covering] f:ref(ix_origin_hour_cover)[covering]
+
+=== E7: Aggregation: temporary-table GROUP BY vs index-ordered grouping  (buffer pool 128 MB)
+  no index (PK only)                 12 months, >= 200 flights  first   18.096s  median   17.957s  rows    20  f:ALL(-)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  no index (PK only)                 January 2026, >= 20 flights first    6.428s  median    7.152s  rows    20  f:ALL(-)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  INDEX(flight_date)                 12 months, >= 200 flights  first   17.220s  median   17.643s  rows    20  f:ALL(-)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  INDEX(flight_date)                 January 2026, >= 20 flights first    6.556s  median    6.421s  rows    20  f:ALL(-)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  covering INDEX(origin, dest, cancelled, diverted, arr_delay, date) 12 months, >= 200 flights  first    8.466s  median    8.261s  rows    20  o:index(uq_airport_iata)[filesort,temp,covering] f:ref(ix_route_cover)[covering] d:eq_ref(PRIMARY)
+  covering INDEX(origin, dest, cancelled, diverted, arr_delay, date) January 2026, >= 20 flights first    5.086s  median    5.189s  rows    20  o:index(uq_airport_iata)[filesort,temp,covering] f:ref(ix_route_cover)[covering] d:eq_ref(PRIMARY)
+summary.csv: 68 variants

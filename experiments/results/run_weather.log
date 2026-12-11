@@ -1,0 +1,22 @@
+﻿
+=== E3: Statistics: histograms, a boolean index, and join order  (buffer pool 128 MB)
+  no histograms                      Q5b cancelled flights, snow >= 2 cm/h first    1.076s  median    1.127s  rows    15  a:index(uq_airport_iata)[filesort,temp,covering] w:ref(PRIMARY) f:ref(ix_origin_dephour)
+  no histograms                      Q5b completed flights, snow >= 2 cm/h first    1.138s  median    1.077s  rows    15  a:index(uq_airport_iata)[filesort,temp,covering] w:ref(PRIMARY) f:ref(ix_origin_dephour)
+  histograms on cancelled + snowfall_cm Q5b cancelled flights, snow >= 2 cm/h first    1.133s  median    1.147s  rows    15  a:index(uq_airport_iata)[filesort,temp,covering] w:ref(PRIMARY) f:ref(ix_origin_dephour)
+  histograms on cancelled + snowfall_cm Q5b completed flights, snow >= 2 cm/h first    1.181s  median    1.168s  rows    15  a:index(uq_airport_iata)[filesort,temp,covering] w:ref(PRIMARY) f:ref(ix_origin_dephour)
+  INDEX(cancelled), no histograms    Q5b cancelled flights, snow >= 2 cm/h first    4.590s  median    4.858s  rows    15  f:ref(ix_cancelled)[filesort,temp] a:eq_ref(PRIMARY) w:eq_ref(PRIMARY)
+  INDEX(cancelled), no histograms    Q5b completed flights, snow >= 2 cm/h first   59.130s  median   63.845s  rows    15  f:ref(ix_cancelled)[filesort,temp] a:eq_ref(PRIMARY) w:eq_ref(PRIMARY)
+  INDEX(cancelled) + histograms      Q5b cancelled flights, snow >= 2 cm/h first    1.349s  median    1.418s  rows    15  a:index(uq_airport_iata)[filesort,temp,covering] w:ref(PRIMARY) f:ref(ix_origin_dephour)
+  INDEX(cancelled) + histograms      Q5b completed flights, snow >= 2 cm/h first    1.408s  median    1.360s  rows    15  a:index(uq_airport_iata)[filesort,temp,covering] w:ref(PRIMARY) f:ref(ix_origin_dephour)
+  no histograms                      Q10 12 months              first   25.955s  median   25.237s  rows    14  c:ALL(-)[filesort,temp] f:ref(ix_carrier_cover)[covering] dc:eq_ref(PRIMARY)
+  histogram on flight_date           Q10 12 months              first   15.367s  median   15.842s  rows    14  dc:ALL(-)[filesort,temp] f:eq_ref(PRIMARY) c:eq_ref(PRIMARY)
+  no histograms                      Q10 January 2026           first    5.016s  median    4.818s  rows    13  c:ALL(-)[filesort,temp] f:ref(ix_carrier_cover)[covering] dc:eq_ref(PRIMARY)
+  histogram on flight_date           Q10 January 2026           first    4.862s  median    4.768s  rows    13  c:ALL(-)[filesort,temp] f:ref(ix_carrier_cover)[covering] dc:eq_ref(PRIMARY)
+
+=== E6: Joins: index nested loop vs hash join on small and large inputs  (buffer pool 128 MB)
+  index nested loop (weather PK eq_ref) Q4 DEN, 1 month (small input) first    0.540s  median    0.373s  rows     4  o:const(uq_airport_iata)[filesort,temp,covering] f:range(ix_flight_origin_date)[ICP] w:eq_ref(PRIMARY) wc:eq_ref(PRIMARY)
+  hash join (weather PK not used for join) Q4 DEN, 1 month (small input) first    1.316s  median    1.321s  rows     4  o:const(uq_airport_iata)[filesort,temp,covering] f:range(ix_flight_origin_date)[ICP] wc:ALL(-)[hash join] w:eq_ref(fk_wx_code)[ICP]
+  index nested loop (weather PK eq_ref) Q4 DEN, 12 months          first    9.519s  median   10.220s  rows     4  o:const(uq_airport_iata)[filesort,temp,covering] f:range(ix_flight_origin_date)[ICP] w:eq_ref(PRIMARY) wc:eq_ref(PRIMARY)
+  hash join (weather PK not used for join) Q4 DEN, 12 months          first   24.937s  median   25.412s  rows     4  o:const(uq_airport_iata)[filesort,temp,covering] f:range(ix_flight_origin_date)[ICP] wc:ALL(-)[hash join] w:eq_ref(fk_wx_code)[ICP]
+  index nested loop (weather PK eq_ref) Q5 national, 1 month       first    6.713s  median    6.207s  rows     4  f:ALL(-)[filesort,temp] w:eq_ref(PRIMARY)
+  hash join, join_buffer 256KB (spills) Q5 national, 1 month       first  630.543s  median  609.447s  rows     4  w:ALL(-)[filesort,temp] f:ref(ix_origin_dephour)

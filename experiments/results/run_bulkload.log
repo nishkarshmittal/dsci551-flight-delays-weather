@@ -1,0 +1,5 @@
+﻿  A PK only                                load     3.6s  build    0.0s  total     3.6s   174,016 rows/s  written    138 MB
+  B PK + 5 base indexes                    load    10.0s  build    0.0s  total    10.0s    63,392 rows/s  written    332 MB
+  C PK + all 17 secondary indexes          load    29.2s  build    0.0s  total    29.2s    21,640 rows/s  written    989 MB
+  D PK only, then build 5 base indexes     load     4.1s  build    2.0s  total     6.1s   104,132 rows/s  written    214 MB
+  E PK only, rows in random PK order       load     6.3s  build    0.0s  total     6.3s   100,526 rows/s  written    206 MB

@@ -1,0 +1,75 @@
+{
+ "id": "E8",
+ "title": "Monthly bulk load: cost of maintaining B+ tree indexes",
+ "query": "monthly load",
+ "month": "2026-07",
+ "buffer_pool_mb": 128.0,
+ "run_at": "2026-12-01 11:10:58",
+ "results": [
+  {
+   "key": "A",
+   "design": "PK only",
+   "rows": 631970,
+   "secondary_indexes": 0,
+   "load_s": 3.63,
+   "index_build_s": 0.0,
+   "total_s": 3.63,
+   "rows_per_s": 174016,
+   "mb_written": 138,
+   "data_mb": 54,
+   "index_mb": 0
+  },
+  {
+   "key": "B",
+   "design": "PK + 5 base indexes",
+   "rows": 631970,
+   "secondary_indexes": 5,
+   "load_s": 9.97,
+   "index_build_s": 0.0,
+   "total_s": 9.97,
+   "rows_per_s": 63392,
+   "mb_written": 332,
+   "data_mb": 54,
+   "index_mb": 92
+  },
+  {
+   "key": "C",
+   "design": "PK + all 17 secondary indexes",
+   "rows": 631970,
+   "secondary_indexes": 17,
+   "load_s": 29.2,
+   "index_build_s": 0.0,
+   "total_s": 29.2,
+   "rows_per_s": 21640,
+   "mb_written": 989,
+   "data_mb": 54,
+   "index_mb": 291
+  },
+  {
+   "key": "D",
+   "design": "PK only, then build 5 base indexes",
+   "rows": 631970,
+   "secondary_indexes": 5,
+   "load_s": 4.09,
+   "index_build_s": 1.98,
+   "total_s": 6.07,
+   "rows_per_s": 104132,
+   "mb_written": 214,
+   "data_mb": 54,
+   "index_mb": 65
+  },
+  {
+   "key": "E",
+   "design": "PK only, rows in random PK order",
+   "rows": 631970,
+   "secondary_indexes": 0,
+   "load_s": 6.29,
+   "index_build_s": 0.0,
+   "total_s": 6.29,
+   "rows_per_s": 100526,
+   "mb_written": 206,
+   "data_mb": 85,
+   "index_mb": 0
+  }
+ ]
+}

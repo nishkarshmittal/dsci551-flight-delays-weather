@@ -1,0 +1,13 @@
+﻿
+=== E4c: Sorting: top-N heap vs full external sort (query rewrite)  (buffer pool 128 MB)
+  original: ORDER BY/LIMIT above the joins 1 week                     first    4.715s  median    4.794s  rows    20  f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  rewrite: ORDER BY/LIMIT in a derived table 1 week                     first    4.768s  median    4.756s  rows    20  <derived2>:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY) flight:ALL(-)[filesort]
+  original: ORDER BY/LIMIT above the joins 12 months                  first    7.007s  median    7.407s  rows    20  f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  rewrite: ORDER BY/LIMIT in a derived table 12 months                  first    5.385s  median    5.441s  rows    20  <derived2>:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY) flight:ALL(-)[filesort]
+
+=== E7b: Aggregation: aggregate before joining (query rewrite)  (buffer pool 128 MB)
+  no index (PK only)                 original: join, then GROUP BY first   23.133s  median   16.553s  rows    20  f:ALL(-)[filesort,temp] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)
+  no index (PK only)                 rewrite: GROUP BY, then join first    8.572s  median    8.603s  rows    20  <derived2>:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY) flight:ALL(-)[temp]
+  covering INDEX(origin, dest, cancelled, diverted, arr_delay, date) original: join, then GROUP BY first    8.217s  median    8.233s  rows    20  o:index(uq_airport_iata)[filesort,temp,covering] f:ref(ix_route_cover)[covering] d:eq_ref(PRIMARY)
+  covering INDEX(origin, dest, cancelled, diverted, arr_delay, date) rewrite: GROUP BY, then join first    5.320s  median    5.390s  rows    20  <derived2>:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY) flight:index(ix_route_cover)[covering]
+summary.csv: 76 variants

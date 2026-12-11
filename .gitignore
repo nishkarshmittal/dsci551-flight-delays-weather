@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+data/raw/
+data/clean/
+*.part
+
+# local logs (may contain machine/network details)
+data/*.log
+
+# course handout (instructor material, not project work)
+DSCI_551_Fall_2026_Course_Project_Guidelines.docx.pdf

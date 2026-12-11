@@ -1,0 +1,23 @@
+﻿
+=== E6q: Joins (quick subset): index nested loop vs hash join  (buffer pool 128 MB)
+  index nested loop (weather PK eq_ref) Q4 DEN, 1 month (small input) first    0.982s  median    0.284s  rows     4  o:const(uq_airport_iata)[filesort,temp,covering] f:range(ix_flight_origin_date)[ICP] w:eq_ref(PRIMARY) wc:eq_ref(PRIMARY)
+  hash join (weather PK not used for join) Q4 DEN, 1 month (small input) first    1.333s  median    1.589s  rows     4  o:const(uq_airport_iata)[filesort,temp,covering] f:range(ix_flight_origin_date)[ICP] w:ALL(-)[hash join] wc:eq_ref(PRIMARY)
+  index nested loop (flight PK eq_ref) Q10 12 months (same clustered order) first   29.750s  median   32.318s  rows    14  dc:ALL(-)[filesort,temp] f:eq_ref(PRIMARY) c:eq_ref(PRIMARY)
+  hash join, join_buffer 256KB (spills) Q10 12 months (same clustered order) first    9.664s  median   10.504s  rows    14  dc:ALL(-)[filesort,temp] f:index(ix_carrier_cover)[covering,hash join] c:eq_ref(PRIMARY)
+.\.venv\Scripts\python.exe : Traceback (most recent call last):
+At line:1 char:357
++ ... 1 Project"; .\.venv\Scripts\python.exe -u experiments\run_experiments ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\Users\nishk\Desktop\DSCI551 Project\experiments\run_experiments.py", line 74, in <module>
+    main()
+    ~~~~^^
+  File "C:\Users\nishk\Desktop\DSCI551 Project\experiments\run_experiments.py", line 70, in main
+    write_summary()
+    ~~~~~~~~~~~~~^^
+  File "C:\Users\nishk\Desktop\DSCI551 Project\experiments\run_experiments.py", line 34, in write_summary
+    for v in exp["variants"]:
+             ~~~^^^^^^^^^^^^
+KeyError: 'variants'

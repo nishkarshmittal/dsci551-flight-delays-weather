@@ -1,0 +1,858 @@
+{
+ "id": "E4b",
+ "title": "Sorting: external merge sort and sort_buffer_size",
+ "query": "Q8 (page 10,001)",
+ "question": "Which flights rank 200,001-200,020 by departure delay over the year (deep pagination)?",
+ "focus": "internal vs external sorting, merge passes vs sort buffer size, index-provided order avoiding the sort",
+ "buffer_pool_mb": 128.0,
+ "run_at": "2026-12-01 10:43:58",
+ "variants": [
+  {
+   "design": "no index (PK only)",
+   "condition": "sort_buffer_size=32KB",
+   "sql": "SELECT f.flight_date,\n       f.carrier_code,\n       f.flight_number,\n       o.iata_code AS origin,\n       d.iata_code AS dest,\n       f.dep_delay\nFROM flight f\nJOIN airport o ON o.airport_id = f.origin_id\nJOIN airport d ON d.airport_id = f.dest_id\nWHERE f.flight_date BETWEEN %(date_from)s AND %(date_to)s\n  AND f.dep_delay IS NOT NULL\nORDER BY f.dep_delay DESC\nLIMIT 20 OFFSET 200000",
+   "params": {
+    "date_from": "2025-08-01",
+    "date_to": "2026-07-31"
+   },
+   "visible": {
+    "flight": []
+   },
+   "session": {
+    "sort_buffer_size": 32768
+   },
+   "trace": true,
+   "runs": 3,
+   "note": "",
+   "setup": [],
+   "explain": [
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "f",
+     "partitions": null,
+     "type": "ALL",
+     "possible_keys": null,
+     "key": null,
+     "key_len": null,
+     "ref": null,
+     "rows": 6806131,
+     "filtered": 10.0,
+     "Extra": "Using where; Using filesort"
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "o",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.origin_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "d",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.dest_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    }
+   ],
+   "explain_tree": "-> Limit/Offset: 20/200000 row(s)  (cost=2.41e+6 rows=20)\n    -> Nested loop inner join  (cost=2.41e+6 rows=6.81e+6)\n        -> Nested loop inner join  (cost=1.56e+6 rows=6.81e+6)\n            -> Sort: f.dep_delay DESC  (cost=712902 rows=6.81e+6)\n                -> Filter: ((f.flight_date between '2025-08-01' and '2026-07-31') and (f.dep_delay is not null))  (cost=712902 rows=6.81e+6)\n                    -> Table scan on f  (cost=712902 rows=6.81e+6)\n            -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.25 rows=1)\n        -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.25 rows=1)\n",
+   "explain_analyze": "-> Limit/Offset: 20/200000 row(s)  (cost=2.41e+6 rows=20) (actual time=9356..9356 rows=20 loops=1)\n    -> Nested loop inner join  (cost=2.41e+6 rows=6.81e+6) (actual time=9077..9353 rows=200020 loops=1)\n        -> Nested loop inner join  (cost=1.56e+6 rows=6.81e+6) (actual time=9076..9219 rows=200020 loops=1)\n            -> Sort: f.dep_delay DESC  (cost=712831 rows=6.81e+6) (actual time=9076..9086 rows=200020 loops=1)\n                -> Filter: ((f.flight_date between '2025-08-01' and '2026-07-31') and (f.dep_delay is not null))  (cost=712831 rows=6.81e+6) (actual time=4.31..6407 rows=6.92e+6 loops=1)\n                    -> Table scan on f  (cost=712831 rows=6.81e+6) (actual time=4.31..4152 rows=7.04e+6 loops=1)\n            -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.25 rows=1) (actual time=568e-6..583e-6 rows=1 loops=200020)\n        -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.25 rows=1) (actual time=574e-6..588e-6 rows=1 loops=200020)\n",
+   "est_cost": 1189283.09,
+   "rows_returned": 20,
+   "times_s": [
+    8.4118,
+    8.5322,
+    8.2255,
+    8.7048
+   ],
+   "first_s": 8.4118,
+   "median_s": 8.5322,
+   "min_s": 8.2255,
+   "max_s": 8.7048,
+   "status_first": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 0,
+    "Handler_read_first": 1,
+    "Handler_read_key": 385460,
+    "Handler_read_last": 0,
+    "Handler_read_next": 0,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 0,
+    "Handler_read_rnd_next": 7043858,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 1,
+    "Sort_merge_passes": 1267,
+    "Sort_range": 0,
+    "Sort_rows": 6920030,
+    "Sort_scan": 1,
+    "Innodb_buffer_pool_read_requests": 458524,
+    "Innodb_buffer_pool_reads": 6065,
+    "Innodb_data_read": 542441472,
+    "Innodb_rows_read": 7429316
+   },
+   "status_warm": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 0,
+    "Handler_read_first": 1,
+    "Handler_read_key": 385460,
+    "Handler_read_last": 0,
+    "Handler_read_next": 0,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 0,
+    "Handler_read_rnd_next": 7043858,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 1,
+    "Sort_merge_passes": 1267,
+    "Sort_range": 0,
+    "Sort_rows": 6920030,
+    "Sort_scan": 1,
+    "Innodb_buffer_pool_read_requests": 458425,
+    "Innodb_buffer_pool_reads": 6153,
+    "Innodb_data_read": 540983296,
+    "Innodb_rows_read": 7429316
+   },
+   "filesort": [
+    {
+     "filesort_priority_queue_optimization": {
+      "usable": false,
+      "cause": "not applicable (no LIMIT)"
+     }
+    },
+    {
+     "filesort_summary": {
+      "memory_available": 32768,
+      "key_size": 9,
+      "row_size": 28,
+      "max_rows_per_buffer": 1170,
+      "num_rows_estimate": 6806131,
+      "num_rows_found": 6920030,
+      "num_initial_chunks_spilled_to_disk": 7605,
+      "peak_memory_used": 34016,
+      "sort_algorithm": "std::stable_sort",
+      "unpacked_addon_fields": "skip_heuristic",
+      "sort_mode": "<fixed_sort_key, additional_fields>"
+     }
+    }
+   ],
+   "plan": "f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)"
+  },
+  {
+   "design": "no index (PK only)",
+   "condition": "sort_buffer_size=256KB (default)",
+   "sql": "SELECT f.flight_date,\n       f.carrier_code,\n       f.flight_number,\n       o.iata_code AS origin,\n       d.iata_code AS dest,\n       f.dep_delay\nFROM flight f\nJOIN airport o ON o.airport_id = f.origin_id\nJOIN airport d ON d.airport_id = f.dest_id\nWHERE f.flight_date BETWEEN %(date_from)s AND %(date_to)s\n  AND f.dep_delay IS NOT NULL\nORDER BY f.dep_delay DESC\nLIMIT 20 OFFSET 200000",
+   "params": {
+    "date_from": "2025-08-01",
+    "date_to": "2026-07-31"
+   },
+   "visible": {
+    "flight": []
+   },
+   "session": {
+    "sort_buffer_size": 262144
+   },
+   "trace": true,
+   "runs": 3,
+   "note": "",
+   "setup": [],
+   "explain": [
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "f",
+     "partitions": null,
+     "type": "ALL",
+     "possible_keys": null,
+     "key": null,
+     "key_len": null,
+     "ref": null,
+     "rows": 6806131,
+     "filtered": 10.0,
+     "Extra": "Using where; Using filesort"
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "o",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.origin_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "d",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.dest_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    }
+   ],
+   "explain_tree": "-> Limit/Offset: 20/200000 row(s)  (cost=2.41e+6 rows=20)\n    -> Nested loop inner join  (cost=2.41e+6 rows=6.81e+6)\n        -> Nested loop inner join  (cost=1.56e+6 rows=6.81e+6)\n            -> Sort: f.dep_delay DESC  (cost=712835 rows=6.81e+6)\n                -> Filter: ((f.flight_date between '2025-08-01' and '2026-07-31') and (f.dep_delay is not null))  (cost=712835 rows=6.81e+6)\n                    -> Table scan on f  (cost=712835 rows=6.81e+6)\n            -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.25 rows=1)\n        -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.25 rows=1)\n",
+   "explain_analyze": "-> Limit/Offset: 20/200000 row(s)  (cost=2.41e+6 rows=20) (actual time=8913..8913 rows=20 loops=1)\n    -> Nested loop inner join  (cost=2.41e+6 rows=6.81e+6) (actual time=8630..8909 rows=200020 loops=1)\n        -> Nested loop inner join  (cost=1.56e+6 rows=6.81e+6) (actual time=8628..8773 rows=200020 loops=1)\n            -> Sort: f.dep_delay DESC  (cost=712815 rows=6.81e+6) (actual time=8628..8639 rows=200020 loops=1)\n                -> Filter: ((f.flight_date between '2025-08-01' and '2026-07-31') and (f.dep_delay is not null))  (cost=712815 rows=6.81e+6) (actual time=5.24..6363 rows=6.92e+6 loops=1)\n                    -> Table scan on f  (cost=712815 rows=6.81e+6) (actual time=5.24..4080 rows=7.04e+6 loops=1)\n            -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.25 rows=1) (actual time=574e-6..588e-6 rows=1 loops=200020)\n        -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.25 rows=1) (actual time=585e-6..599e-6 rows=1 loops=200020)\n",
+   "est_cost": 1189216.17,
+   "rows_returned": 20,
+   "times_s": [
+    8.4526,
+    7.9123,
+    8.257,
+    8.44
+   ],
+   "first_s": 8.4526,
+   "median_s": 8.257,
+   "min_s": 7.9123,
+   "max_s": 8.44,
+   "status_first": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 0,
+    "Handler_read_first": 1,
+    "Handler_read_key": 385013,
+    "Handler_read_last": 0,
+    "Handler_read_next": 0,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 0,
+    "Handler_read_rnd_next": 7043858,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 1,
+    "Sort_merge_passes": 164,
+    "Sort_range": 0,
+    "Sort_rows": 6920030,
+    "Sort_scan": 1,
+    "Innodb_buffer_pool_read_requests": 458533,
+    "Innodb_buffer_pool_reads": 5803,
+    "Innodb_data_read": 550076416,
+    "Innodb_rows_read": 7428869
+   },
+   "status_warm": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 0,
+    "Handler_read_first": 1,
+    "Handler_read_key": 385013,
+    "Handler_read_last": 0,
+    "Handler_read_next": 0,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 0,
+    "Handler_read_rnd_next": 7043858,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 1,
+    "Sort_merge_passes": 164,
+    "Sort_range": 0,
+    "Sort_rows": 6920030,
+    "Sort_scan": 1,
+    "Innodb_buffer_pool_read_requests": 457971,
+    "Innodb_buffer_pool_reads": 6131,
+    "Innodb_data_read": 540868608,
+    "Innodb_rows_read": 7428869
+   },
+   "filesort": [
+    {
+     "filesort_priority_queue_optimization": {
+      "usable": false,
+      "cause": "not applicable (no LIMIT)"
+     }
+    },
+    {
+     "filesort_summary": {
+      "memory_available": 262144,
+      "key_size": 9,
+      "row_size": 28,
+      "max_rows_per_buffer": 9362,
+      "num_rows_estimate": 6806131,
+      "num_rows_found": 6920030,
+      "num_initial_chunks_spilled_to_disk": 982,
+      "peak_memory_used": 262144,
+      "sort_algorithm": "std::stable_sort",
+      "unpacked_addon_fields": "skip_heuristic",
+      "sort_mode": "<fixed_sort_key, additional_fields>"
+     }
+    }
+   ],
+   "plan": "f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)"
+  },
+  {
+   "design": "no index (PK only)",
+   "condition": "sort_buffer_size=2MB",
+   "sql": "SELECT f.flight_date,\n       f.carrier_code,\n       f.flight_number,\n       o.iata_code AS origin,\n       d.iata_code AS dest,\n       f.dep_delay\nFROM flight f\nJOIN airport o ON o.airport_id = f.origin_id\nJOIN airport d ON d.airport_id = f.dest_id\nWHERE f.flight_date BETWEEN %(date_from)s AND %(date_to)s\n  AND f.dep_delay IS NOT NULL\nORDER BY f.dep_delay DESC\nLIMIT 20 OFFSET 200000",
+   "params": {
+    "date_from": "2025-08-01",
+    "date_to": "2026-07-31"
+   },
+   "visible": {
+    "flight": []
+   },
+   "session": {
+    "sort_buffer_size": 2097152
+   },
+   "trace": true,
+   "runs": 3,
+   "note": "",
+   "setup": [],
+   "explain": [
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "f",
+     "partitions": null,
+     "type": "ALL",
+     "possible_keys": null,
+     "key": null,
+     "key_len": null,
+     "ref": null,
+     "rows": 6806131,
+     "filtered": 10.0,
+     "Extra": "Using where; Using filesort"
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "o",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.origin_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "d",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.dest_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    }
+   ],
+   "explain_tree": "-> Limit/Offset: 20/200000 row(s)  (cost=2.41e+6 rows=20)\n    -> Nested loop inner join  (cost=2.41e+6 rows=6.81e+6)\n        -> Nested loop inner join  (cost=1.56e+6 rows=6.81e+6)\n            -> Sort: f.dep_delay DESC  (cost=712818 rows=6.81e+6)\n                -> Filter: ((f.flight_date between '2025-08-01' and '2026-07-31') and (f.dep_delay is not null))  (cost=712818 rows=6.81e+6)\n                    -> Table scan on f  (cost=712818 rows=6.81e+6)\n            -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.25 rows=1)\n        -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.25 rows=1)\n",
+   "explain_analyze": "-> Limit/Offset: 20/200000 row(s)  (cost=2.41e+6 rows=20) (actual time=8603..8603 rows=20 loops=1)\n    -> Nested loop inner join  (cost=2.41e+6 rows=6.81e+6) (actual time=8326..8599 rows=200020 loops=1)\n        -> Nested loop inner join  (cost=1.56e+6 rows=6.81e+6) (actual time=8324..8466 rows=200020 loops=1)\n            -> Sort: f.dep_delay DESC  (cost=712805 rows=6.81e+6) (actual time=8324..8334 rows=200020 loops=1)\n                -> Filter: ((f.flight_date between '2025-08-01' and '2026-07-31') and (f.dep_delay is not null))  (cost=712805 rows=6.81e+6) (actual time=84.9..6242 rows=6.92e+6 loops=1)\n                    -> Table scan on f  (cost=712805 rows=6.81e+6) (actual time=84.9..3968 rows=7.04e+6 loops=1)\n            -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.25 rows=1) (actual time=562e-6..576e-6 rows=1 loops=200020)\n        -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.25 rows=1) (actual time=568e-6..582e-6 rows=1 loops=200020)\n",
+   "est_cost": 1189199.63,
+   "rows_returned": 20,
+   "times_s": [
+    7.8788,
+    8.0541,
+    8.3475,
+    7.667
+   ],
+   "first_s": 7.8788,
+   "median_s": 8.0541,
+   "min_s": 7.667,
+   "max_s": 8.3475,
+   "status_first": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 0,
+    "Handler_read_first": 1,
+    "Handler_read_key": 384705,
+    "Handler_read_last": 0,
+    "Handler_read_next": 0,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 0,
+    "Handler_read_rnd_next": 7043858,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 1,
+    "Sort_merge_passes": 20,
+    "Sort_range": 0,
+    "Sort_rows": 6920030,
+    "Sort_scan": 1,
+    "Innodb_buffer_pool_read_requests": 458226,
+    "Innodb_buffer_pool_reads": 5680,
+    "Innodb_data_read": 550092800,
+    "Innodb_rows_read": 7428561
+   },
+   "status_warm": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 0,
+    "Handler_read_first": 1,
+    "Handler_read_key": 384705,
+    "Handler_read_last": 0,
+    "Handler_read_next": 0,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 0,
+    "Handler_read_rnd_next": 7043858,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 1,
+    "Sort_merge_passes": 20,
+    "Sort_range": 0,
+    "Sort_rows": 6920030,
+    "Sort_scan": 1,
+    "Innodb_buffer_pool_read_requests": 457671,
+    "Innodb_buffer_pool_reads": 6103,
+    "Innodb_data_read": 540999680,
+    "Innodb_rows_read": 7428561
+   },
+   "filesort": [
+    {
+     "filesort_priority_queue_optimization": {
+      "usable": false,
+      "cause": "not applicable (no LIMIT)"
+     }
+    },
+    {
+     "filesort_summary": {
+      "memory_available": 2097152,
+      "key_size": 9,
+      "row_size": 28,
+      "max_rows_per_buffer": 74898,
+      "num_rows_estimate": 6806131,
+      "num_rows_found": 6920030,
+      "num_initial_chunks_spilled_to_disk": 119,
+      "peak_memory_used": 2105656,
+      "sort_algorithm": "std::stable_sort",
+      "unpacked_addon_fields": "skip_heuristic",
+      "sort_mode": "<fixed_sort_key, additional_fields>"
+     }
+    }
+   ],
+   "plan": "f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)"
+  },
+  {
+   "design": "no index (PK only)",
+   "condition": "sort_buffer_size=16MB",
+   "sql": "SELECT f.flight_date,\n       f.carrier_code,\n       f.flight_number,\n       o.iata_code AS origin,\n       d.iata_code AS dest,\n       f.dep_delay\nFROM flight f\nJOIN airport o ON o.airport_id = f.origin_id\nJOIN airport d ON d.airport_id = f.dest_id\nWHERE f.flight_date BETWEEN %(date_from)s AND %(date_to)s\n  AND f.dep_delay IS NOT NULL\nORDER BY f.dep_delay DESC\nLIMIT 20 OFFSET 200000",
+   "params": {
+    "date_from": "2025-08-01",
+    "date_to": "2026-07-31"
+   },
+   "visible": {
+    "flight": []
+   },
+   "session": {
+    "sort_buffer_size": 16777216
+   },
+   "trace": true,
+   "runs": 3,
+   "note": "",
+   "setup": [],
+   "explain": [
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "f",
+     "partitions": null,
+     "type": "ALL",
+     "possible_keys": null,
+     "key": null,
+     "key_len": null,
+     "ref": null,
+     "rows": 6806131,
+     "filtered": 10.0,
+     "Extra": "Using where; Using filesort"
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "o",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.origin_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "d",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.dest_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    }
+   ],
+   "explain_tree": "-> Limit/Offset: 20/200000 row(s)  (cost=2.41e+6 rows=20)\n    -> Nested loop inner join  (cost=2.41e+6 rows=6.81e+6)\n        -> Nested loop inner join  (cost=1.56e+6 rows=6.81e+6)\n            -> Sort: f.dep_delay DESC  (cost=712808 rows=6.81e+6)\n                -> Filter: ((f.flight_date between '2025-08-01' and '2026-07-31') and (f.dep_delay is not null))  (cost=712808 rows=6.81e+6)\n                    -> Table scan on f  (cost=712808 rows=6.81e+6)\n            -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.25 rows=1)\n        -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.25 rows=1)\n",
+   "explain_analyze": "-> Limit/Offset: 20/200000 row(s)  (cost=2.41e+6 rows=20) (actual time=9241..9241 rows=20 loops=1)\n    -> Nested loop inner join  (cost=2.41e+6 rows=6.81e+6) (actual time=8961..9237 rows=200020 loops=1)\n        -> Nested loop inner join  (cost=1.56e+6 rows=6.81e+6) (actual time=8959..9103 rows=200020 loops=1)\n            -> Sort: f.dep_delay DESC  (cost=712708 rows=6.81e+6) (actual time=8959..8969 rows=200020 loops=1)\n                -> Filter: ((f.flight_date between '2025-08-01' and '2026-07-31') and (f.dep_delay is not null))  (cost=712708 rows=6.81e+6) (actual time=6.83..6776 rows=6.92e+6 loops=1)\n                    -> Table scan on f  (cost=712708 rows=6.81e+6) (actual time=6.83..4452 rows=7.04e+6 loops=1)\n            -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.25 rows=1) (actual time=571e-6..585e-6 rows=1 loops=200020)\n        -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.25 rows=1) (actual time=579e-6..593e-6 rows=1 loops=200020)\n",
+   "est_cost": 1189189.1,
+   "rows_returned": 20,
+   "times_s": [
+    7.6685,
+    7.9345,
+    7.3493,
+    8.5397
+   ],
+   "first_s": 7.6685,
+   "median_s": 7.9345,
+   "min_s": 7.3493,
+   "max_s": 8.5397,
+   "status_first": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 0,
+    "Handler_read_first": 1,
+    "Handler_read_key": 384605,
+    "Handler_read_last": 0,
+    "Handler_read_next": 0,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 0,
+    "Handler_read_rnd_next": 7043858,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 1,
+    "Sort_merge_passes": 1,
+    "Sort_range": 0,
+    "Sort_rows": 6920030,
+    "Sort_scan": 1,
+    "Innodb_buffer_pool_read_requests": 458126,
+    "Innodb_buffer_pool_reads": 5263,
+    "Innodb_data_read": -3744874496,
+    "Innodb_rows_read": 7428461
+   },
+   "status_warm": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 0,
+    "Handler_read_first": 1,
+    "Handler_read_key": 384605,
+    "Handler_read_last": 0,
+    "Handler_read_next": 0,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 0,
+    "Handler_read_rnd_next": 7043858,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 1,
+    "Sort_merge_passes": 1,
+    "Sort_range": 0,
+    "Sort_rows": 6920030,
+    "Sort_scan": 1,
+    "Innodb_buffer_pool_read_requests": 457497,
+    "Innodb_buffer_pool_reads": 5849,
+    "Innodb_data_read": 539787264,
+    "Innodb_rows_read": 7428461
+   },
+   "filesort": [
+    {
+     "filesort_priority_queue_optimization": {
+      "usable": false,
+      "cause": "not applicable (no LIMIT)"
+     }
+    },
+    {
+     "filesort_summary": {
+      "memory_available": 16777216,
+      "key_size": 9,
+      "row_size": 28,
+      "max_rows_per_buffer": 599186,
+      "num_rows_estimate": 6806131,
+      "num_rows_found": 6920030,
+      "num_initial_chunks_spilled_to_disk": 15,
+      "peak_memory_used": 16777216,
+      "sort_algorithm": "std::stable_sort",
+      "unpacked_addon_fields": "skip_heuristic",
+      "sort_mode": "<fixed_sort_key, additional_fields>"
+     }
+    }
+   ],
+   "plan": "f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)"
+  },
+  {
+   "design": "no index (PK only)",
+   "condition": "sort_buffer_size=128MB",
+   "sql": "SELECT f.flight_date,\n       f.carrier_code,\n       f.flight_number,\n       o.iata_code AS origin,\n       d.iata_code AS dest,\n       f.dep_delay\nFROM flight f\nJOIN airport o ON o.airport_id = f.origin_id\nJOIN airport d ON d.airport_id = f.dest_id\nWHERE f.flight_date BETWEEN %(date_from)s AND %(date_to)s\n  AND f.dep_delay IS NOT NULL\nORDER BY f.dep_delay DESC\nLIMIT 20 OFFSET 200000",
+   "params": {
+    "date_from": "2025-08-01",
+    "date_to": "2026-07-31"
+   },
+   "visible": {
+    "flight": []
+   },
+   "session": {
+    "sort_buffer_size": 134217728
+   },
+   "trace": true,
+   "runs": 3,
+   "note": "",
+   "setup": [],
+   "explain": [
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "f",
+     "partitions": null,
+     "type": "ALL",
+     "possible_keys": null,
+     "key": null,
+     "key_len": null,
+     "ref": null,
+     "rows": 6806131,
+     "filtered": 10.0,
+     "Extra": "Using where; Using filesort"
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "o",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.origin_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "d",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.dest_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    }
+   ],
+   "explain_tree": "-> Limit/Offset: 20/200000 row(s)  (cost=2.41e+6 rows=20)\n    -> Nested loop inner join  (cost=2.41e+6 rows=6.81e+6)\n        -> Nested loop inner join  (cost=1.56e+6 rows=6.81e+6)\n            -> Sort: f.dep_delay DESC  (cost=712710 rows=6.81e+6)\n                -> Filter: ((f.flight_date between '2025-08-01' and '2026-07-31') and (f.dep_delay is not null))  (cost=712710 rows=6.81e+6)\n                    -> Table scan on f  (cost=712710 rows=6.81e+6)\n            -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.25 rows=1)\n        -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.25 rows=1)\n",
+   "explain_analyze": "-> Limit/Offset: 20/200000 row(s)  (cost=2.41e+6 rows=20) (actual time=9811..9811 rows=20 loops=1)\n    -> Nested loop inner join  (cost=2.41e+6 rows=6.81e+6) (actual time=9532..9807 rows=200020 loops=1)\n        -> Nested loop inner join  (cost=1.56e+6 rows=6.81e+6) (actual time=9531..9673 rows=200020 loops=1)\n            -> Sort: f.dep_delay DESC  (cost=712683 rows=6.81e+6) (actual time=9531..9541 rows=200020 loops=1)\n                -> Filter: ((f.flight_date between '2025-08-01' and '2026-07-31') and (f.dep_delay is not null))  (cost=712683 rows=6.81e+6) (actual time=5.28..6820 rows=6.92e+6 loops=1)\n                    -> Table scan on f  (cost=712683 rows=6.81e+6) (actual time=5.27..4485 rows=7.04e+6 loops=1)\n            -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.25 rows=1) (actual time=566e-6..580e-6 rows=1 loops=200020)\n        -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.25 rows=1) (actual time=575e-6..589e-6 rows=1 loops=200020)\n",
+   "est_cost": 1189091.35,
+   "rows_returned": 20,
+   "times_s": [
+    8.5298,
+    9.1175,
+    8.0931,
+    8.3105
+   ],
+   "first_s": 8.5298,
+   "median_s": 8.3105,
+   "min_s": 8.0931,
+   "max_s": 9.1175,
+   "status_first": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 0,
+    "Handler_read_first": 1,
+    "Handler_read_key": 384529,
+    "Handler_read_last": 0,
+    "Handler_read_next": 0,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 0,
+    "Handler_read_rnd_next": 7043858,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 1,
+    "Sort_merge_passes": 1,
+    "Sort_range": 0,
+    "Sort_rows": 6920030,
+    "Sort_scan": 1,
+    "Innodb_buffer_pool_read_requests": 457542,
+    "Innodb_buffer_pool_reads": 5605,
+    "Innodb_data_read": 541769728,
+    "Innodb_rows_read": 7428385
+   },
+   "status_warm": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 0,
+    "Handler_read_first": 1,
+    "Handler_read_key": 384529,
+    "Handler_read_last": 0,
+    "Handler_read_next": 0,
+    "Handler_read_prev": 0,
+    "Handler_read_rnd": 0,
+    "Handler_read_rnd_next": 7043858,
+    "Select_full_join": 0,
+    "Select_range": 0,
+    "Select_scan": 1,
+    "Sort_merge_passes": 1,
+    "Sort_range": 0,
+    "Sort_rows": 6920030,
+    "Sort_scan": 1,
+    "Innodb_buffer_pool_read_requests": 457382,
+    "Innodb_buffer_pool_reads": 5681,
+    "Innodb_data_read": 539148288,
+    "Innodb_rows_read": 7428385
+   },
+   "filesort": [
+    {
+     "filesort_priority_queue_optimization": {
+      "usable": false,
+      "cause": "not applicable (no LIMIT)"
+     }
+    },
+    {
+     "filesort_summary": {
+      "memory_available": 134217728,
+      "key_size": 9,
+      "row_size": 28,
+      "max_rows_per_buffer": 4793490,
+      "num_rows_estimate": 6806131,
+      "num_rows_found": 6920030,
+      "num_initial_chunks_spilled_to_disk": 2,
+      "peak_memory_used": 134415544,
+      "sort_algorithm": "std::stable_sort",
+      "unpacked_addon_fields": "skip_heuristic",
+      "sort_mode": "<fixed_sort_key, additional_fields>"
+     }
+    }
+   ],
+   "plan": "f:ALL(-)[filesort] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)"
+  },
+  {
+   "design": "INDEX(dep_delay)",
+   "condition": "sort_buffer_size=256KB (default)",
+   "sql": "SELECT f.flight_date,\n       f.carrier_code,\n       f.flight_number,\n       o.iata_code AS origin,\n       d.iata_code AS dest,\n       f.dep_delay\nFROM flight f\nJOIN airport o ON o.airport_id = f.origin_id\nJOIN airport d ON d.airport_id = f.dest_id\nWHERE f.flight_date BETWEEN %(date_from)s AND %(date_to)s\n  AND f.dep_delay IS NOT NULL\nORDER BY f.dep_delay DESC\nLIMIT 20 OFFSET 200000",
+   "params": {
+    "date_from": "2025-08-01",
+    "date_to": "2026-07-31"
+   },
+   "visible": {
+    "flight": [
+     "ix_dep_delay"
+    ]
+   },
+   "session": {},
+   "trace": true,
+   "runs": 3,
+   "note": "",
+   "setup": [],
+   "explain": [
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "f",
+     "partitions": null,
+     "type": "range",
+     "possible_keys": "ix_dep_delay",
+     "key": "ix_dep_delay",
+     "key_len": "3",
+     "ref": null,
+     "rows": 3403065,
+     "filtered": 11.11,
+     "Extra": "Using index condition; Using where; Backward index scan"
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "o",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.origin_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    },
+    {
+     "id": 1,
+     "select_type": "SIMPLE",
+     "table": "d",
+     "partitions": null,
+     "type": "eq_ref",
+     "possible_keys": "PRIMARY",
+     "key": "PRIMARY",
+     "key_len": "4",
+     "ref": "flightwx.f.dest_id",
+     "rows": 1,
+     "filtered": 100.0,
+     "Extra": null
+    }
+   ],
+   "explain_tree": "-> Limit/Offset: 20/200000 row(s)  (cost=977425 rows=20)\n    -> Nested loop inner join  (cost=977425 rows=378081)\n        -> Nested loop inner join  (cost=845097 rows=378081)\n            -> Filter: (f.flight_date between '2025-08-01' and '2026-07-31')  (cost=712768 rows=378081)\n                -> Index range scan on f using ix_dep_delay over (NULL < dep_delay) (reverse), with index condition: (f.dep_delay is not null)  (cost=712768 rows=3.4e+6)\n            -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.25 rows=1)\n        -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.25 rows=1)\n",
+   "explain_analyze": "-> Limit/Offset: 20/200000 row(s)  (cost=977690 rows=20) (actual time=48879..48879 rows=20 loops=1)\n    -> Nested loop inner join  (cost=977690 rows=378081) (actual time=418..48875 rows=200020 loops=1)\n        -> Nested loop inner join  (cost=845362 rows=378081) (actual time=417..48719 rows=200020 loops=1)\n            -> Filter: (f.flight_date between '2025-08-01' and '2026-07-31')  (cost=713034 rows=378081) (actual time=417..48557 rows=200020 loops=1)\n                -> Index range scan on f using ix_dep_delay over (NULL < dep_delay) (reverse), with index condition: (f.dep_delay is not null)  (cost=713034 rows=3.4e+6) (actual time=417..48488 rows=200020 loops=1)\n            -> Single-row index lookup on o using PRIMARY (airport_id=f.origin_id)  (cost=0.25 rows=1) (actual time=715e-6..730e-6 rows=1 loops=200020)\n        -> Single-row index lookup on d using PRIMARY (airport_id=f.dest_id)  (cost=0.25 rows=1) (actual time=681e-6..696e-6 rows=1 loops=200020)\n",
+   "est_cost": 977427.09,
+   "rows_returned": 20,
+   "times_s": [
+    49.2352,
+    48.6501,
+    48.0333
+   ],
+   "first_s": 49.2352,
+   "median_s": 48.3417,
+   "min_s": 48.0333,
+   "max_s": 48.6501,
+   "status_first": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 0,
+    "Handler_read_first": 0,
+    "Handler_read_key": 384536,
+    "Handler_read_last": 1,
+    "Handler_read_next": 0,
+    "Handler_read_prev": 200019,
+    "Handler_read_rnd": 0,
+    "Handler_read_rnd_next": 0,
+    "Select_full_join": 0,
+    "Select_range": 1,
+    "Select_scan": 0,
+    "Sort_merge_passes": 0,
+    "Sort_range": 0,
+    "Sort_rows": 0,
+    "Sort_scan": 0,
+    "Innodb_buffer_pool_read_requests": 1328263,
+    "Innodb_buffer_pool_reads": 142628,
+    "Innodb_data_read": 2336817152,
+    "Innodb_rows_read": 584555
+   },
+   "status_warm": {
+    "Created_tmp_disk_tables": 0,
+    "Created_tmp_tables": 0,
+    "Handler_read_first": 0,
+    "Handler_read_key": 384536,
+    "Handler_read_last": 1,
+    "Handler_read_next": 0,
+    "Handler_read_prev": 200019,
+    "Handler_read_rnd": 0,
+    "Handler_read_rnd_next": 0,
+    "Select_full_join": 0,
+    "Select_range": 1,
+    "Select_scan": 0,
+    "Sort_merge_passes": 0,
+    "Sort_range": 0,
+    "Sort_rows": 0,
+    "Sort_scan": 0,
+    "Innodb_buffer_pool_read_requests": 1323751,
+    "Innodb_buffer_pool_reads": 142336,
+    "Innodb_data_read": -1962934272,
+    "Innodb_rows_read": 584555
+   },
+   "filesort": [],
+   "plan": "f:range(ix_dep_delay)[ICP,backward] o:eq_ref(PRIMARY) d:eq_ref(PRIMARY)"
+  }
+ ]
+}
